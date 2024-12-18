@@ -1,0 +1,46 @@
+# Go binary files
+/bin/
+/out/
+/build/
+
+# Go dependency directories (remove if using Go modules)
+vendor/
+
+
+
+
+# Test binary files
+*.test
+
+# Coverage files
+*.out
+*.cov
+
+# IDE and editor directories
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS generated files
+.DS_Store
+Thumbs.db
+*.log
+
+# Docker files
+*.dockerfile
+
+# Other specific files
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+
+
+# env file
+.env
+
+
+# todo
+TODO
