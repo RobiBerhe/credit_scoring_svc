@@ -43,7 +43,7 @@ func (ps *PaymentStatus) UnmarshalJSON(b []byte) error {
 	return nil
 }
 
-type Domain struct {
+type Entity struct {
 	PaymentHistoryId uuid.UUID     `json:"payment_history_id"`
 	DueDate          time.Time     `json:"due_date"`
 	PaymentDate      time.Time     `json:"payment_date"`

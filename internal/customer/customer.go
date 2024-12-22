@@ -6,10 +6,10 @@ import (
 	"github.com/google/uuid"
 )
 
-type Domain struct {
+type Entity struct {
 	UserId     uuid.UUID        `json:"user_id"`
-	FirstName  string           `json:"first_name"`
-	MiddleName string           `json:"middle_name"`
-	LastName   string           `json:"last_name"`
-	Account    []account.Domain `json:"accounts"`
+	FirstName  string           `json:"first_name" validate:"required,min=3"`
+	MiddleName string           `json:"middle_name" validate:"required,min=3"`
+	LastName   string           `json:"last_name" validate:"required,min=3"`
+	Account    []account.Entity `json:"accounts"`
 }

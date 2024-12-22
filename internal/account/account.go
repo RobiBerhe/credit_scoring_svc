@@ -7,9 +7,9 @@ import (
 	"github.com/google/uuid"
 )
 
-type Domain struct {
+type Entity struct {
 	AccountId        uuid.UUID               `json:"account_id"`
 	CustomerId       uuid.UUID               `json:"customer_id"`
-	PaymentHistories []paymenthistory.Domain `json:"payment_histories"`
-	CreditScore      creditscore.Domain      `json:"credit_score"`
+	PaymentHistories []paymenthistory.Entity `json:"payment_histories"`
+	CreditScore      creditscore.Entity      `json:"credit_score"` // we need to decide whether we want to store the credit score in the account or in the customer
 }
