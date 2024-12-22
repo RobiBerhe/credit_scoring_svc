@@ -29,6 +29,26 @@ func (handler *CustomerHandler) CreateCustomer(c *gin.Context) {
 
 }
 
+func (handler *CustomerHandler) UpdateCustomer(c *gin.Context) {
+	c.JSON(200, gin.H{"msg": "update customer"})
+}
+
+func (handler *CustomerHandler) GetCustomerAccounts(c *gin.Context) {
+	c.JSON(200, gin.H{"msg": "get customer accounts"})
+}
+
+func (handler *CustomerHandler) GetCustomerAccount(c *gin.Context) {
+	c.JSON(200, gin.H{"msg": "get customer account"})
+}
+
+func (handler *CustomerHandler) CreateCustomerAccount(c *gin.Context) {
+	c.JSON(200, gin.H{"msg": "create customer account"})
+}
+
+func (handler *CustomerHandler) UpdateCustomerAccount(c *gin.Context) {
+	c.JSON(200, gin.H{"msg": "update customer account"})
+}
+
 func NewCustomerHandler(svc *customer.Service) *CustomerHandler {
 	return &CustomerHandler{CustomerService: *svc}
 }
