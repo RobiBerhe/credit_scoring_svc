@@ -7,6 +7,7 @@ type Service interface {
 }
 
 type ServiceImpl struct {
+	CustomerRepository
 }
 
 func (s *ServiceImpl) CreateCustomer(req CreateCustomerRequest) (*CreateCustomerResponse, *exception.Exception) {
@@ -14,10 +15,13 @@ func (s *ServiceImpl) CreateCustomer(req CreateCustomerRequest) (*CreateCustomer
 	if err := req.Validate(); err != nil {
 		return nil, err
 	}
-
-	return &CreateCustomerResponse{Customer: req.Customer}, nil
+	c, err := s.CustomerRepository.CreateCustomer(&req.Customer)
+	if err != nil {
+		return nil, err
+	}
+	return &CreateCustomerResponse{Customer: c}, nil
 }
 
-func NewService() Service {
-	return &ServiceImpl{}
+func NewService(crepo CustomerRepository) Service {
+	return &ServiceImpl{CustomerRepository: crepo}
 }

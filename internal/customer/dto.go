@@ -11,7 +11,7 @@ type CreateCustomerRequest struct {
 }
 
 type CreateCustomerResponse struct {
-	Customer Entity `json:"customer"`
+	Customer *Entity `json:"customer"`
 }
 
 func (req *CreateCustomerRequest) Validate() *exception.Exception {

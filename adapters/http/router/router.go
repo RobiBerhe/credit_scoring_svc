@@ -1,11 +1,13 @@
 package router
 
 import (
+	"credit_svc/adapters/database/ent"
+
 	"github.com/gin-contrib/cors"
 	"github.com/gin-gonic/gin"
 )
 
-func NewRouter() *gin.Engine {
+func NewRouter(client *ent.Client) *gin.Engine {
 
 	server := gin.Default()
 	server.Use(cors.New(cors.Config{
@@ -17,7 +19,7 @@ func NewRouter() *gin.Engine {
 	}))
 	rg := server.Group("/api")
 	{
-		Customer(rg)
+		Customer(rg, client)
 	}
 
 	return server

@@ -1,15 +1,18 @@
 package router
 
 import (
+	"credit_svc/adapters/database/ent"
 	"credit_svc/adapters/http/handler"
+	"credit_svc/adapters/repositories/postgres"
 	"credit_svc/internal/account"
 	"credit_svc/internal/customer"
 
 	"github.com/gin-gonic/gin"
 )
 
-func Customer(rg *gin.RouterGroup) *gin.RouterGroup {
-	svc := customer.NewService()
+func Customer(rg *gin.RouterGroup, client *ent.Client) *gin.RouterGroup {
+	crepo := postgres.NewCustomerRepository(client)
+	svc := customer.NewService(crepo)
 	accountSvc := account.NewService()
 	ch := handler.NewCustomerHandler(&svc, &accountSvc)
 

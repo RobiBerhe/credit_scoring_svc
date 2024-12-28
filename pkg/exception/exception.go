@@ -2,19 +2,23 @@ package exception
 
 import "errors"
 
-var ValidationException = errors.New("VALIDATION_EXCEPTION")
-var NotFoundException = errors.New("NOT_FOUND_EXCEPTION")
-var InternalServerErrorException = errors.New("INTERNAL_SERVER_ERROR_EXCEPTION")
-var UnauthorizedException = errors.New("UNAUTHORIZED_EXCEPTION")
-var ForbiddenException = errors.New("FORBIDDEN_EXCEPTION")
+var ErrInvalidRequest = errors.New("VALIDATION_EXCEPTION")
+var ErrNotFound = errors.New("NOT_FOUND_EXCEPTION")
+var ErrInternalServer = errors.New("INTERNAL_SERVER_ERROR_EXCEPTION")
+var ErrUnauthorized = errors.New("UNAUTHORIZED_EXCEPTION")
+var ErrForbidden = errors.New("FORBIDDEN_EXCEPTION")
 
 type Exception struct {
-	Message string `json:"message"`
-	Status  int    `json:"status"`
-	Type    error  `json:"type"`
+	Message           string `json:"message"`
+	Status            int    `json:"status"`
+	Type              error  `json:"type"`
+	detailsIncludeded bool
 }
 
 func (e *Exception) Error() string {
+	if e.detailsIncludeded {
+		return e.Message + " " + e.Type.Error()
+	}
 	return e.Message
 }
 
@@ -48,4 +52,13 @@ func (e *Exception) WithStatus(status int) *Exception {
 func (e *Exception) WithType(t error) *Exception {
 	e.Type = t
 	return e
+}
+
+func (e *Exception) IncludeDetails() *Exception {
+	e.detailsIncludeded = true
+	return e
+}
+
+var InternalServerError = func(message string) *Exception {
+	return WithMessage(message).WithStatus(500).WithType(ErrInternalServer)
 }
