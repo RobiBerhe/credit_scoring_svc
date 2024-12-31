@@ -100,7 +100,7 @@ func (cq *CustomerQuery) QueryCreditScore() *CreditScoreQuery {
 		step := sqlgraph.NewStep(
 			sqlgraph.From(customer.Table, customer.FieldID, selector),
 			sqlgraph.To(creditscore.Table, creditscore.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, customer.CreditScoreTable, customer.CreditScoreColumn),
+			sqlgraph.Edge(sqlgraph.O2O, false, customer.CreditScoreTable, customer.CreditScoreColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(cq.driver.Dialect(), step)
 		return fromU, nil
@@ -439,9 +439,8 @@ func (cq *CustomerQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Cus
 		}
 	}
 	if query := cq.withCreditScore; query != nil {
-		if err := cq.loadCreditScore(ctx, query, nodes,
-			func(n *Customer) { n.Edges.CreditScore = []*CreditScore{} },
-			func(n *Customer, e *CreditScore) { n.Edges.CreditScore = append(n.Edges.CreditScore, e) }); err != nil {
+		if err := cq.loadCreditScore(ctx, query, nodes, nil,
+			func(n *Customer, e *CreditScore) { n.Edges.CreditScore = e }); err != nil {
 			return nil, err
 		}
 	}
@@ -485,9 +484,6 @@ func (cq *CustomerQuery) loadCreditScore(ctx context.Context, query *CreditScore
 	for i := range nodes {
 		fks = append(fks, nodes[i].ID)
 		nodeids[nodes[i].ID] = nodes[i]
-		if init != nil {
-			init(nodes[i])
-		}
 	}
 	query.withFKs = true
 	query.Where(predicate.CreditScore(func(s *sql.Selector) {

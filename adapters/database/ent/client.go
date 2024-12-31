@@ -510,7 +510,7 @@ func (c *CreditScoreClient) QueryCustomer(cs *CreditScore) *CustomerQuery {
 		step := sqlgraph.NewStep(
 			sqlgraph.From(creditscore.Table, creditscore.FieldID, id),
 			sqlgraph.To(customer.Table, customer.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, creditscore.CustomerTable, creditscore.CustomerColumn),
+			sqlgraph.Edge(sqlgraph.O2O, true, creditscore.CustomerTable, creditscore.CustomerColumn),
 		)
 		fromV = sqlgraph.Neighbors(cs.driver.Dialect(), step)
 		return fromV, nil
@@ -675,7 +675,7 @@ func (c *CustomerClient) QueryCreditScore(cu *Customer) *CreditScoreQuery {
 		step := sqlgraph.NewStep(
 			sqlgraph.From(customer.Table, customer.FieldID, id),
 			sqlgraph.To(creditscore.Table, creditscore.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, customer.CreditScoreTable, customer.CreditScoreColumn),
+			sqlgraph.Edge(sqlgraph.O2O, false, customer.CreditScoreTable, customer.CreditScoreColumn),
 		)
 		fromV = sqlgraph.Neighbors(cu.driver.Dialect(), step)
 		return fromV, nil

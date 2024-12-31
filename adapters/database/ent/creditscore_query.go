@@ -76,7 +76,7 @@ func (csq *CreditScoreQuery) QueryCustomer() *CustomerQuery {
 		step := sqlgraph.NewStep(
 			sqlgraph.From(creditscore.Table, creditscore.FieldID, selector),
 			sqlgraph.To(customer.Table, customer.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, creditscore.CustomerTable, creditscore.CustomerColumn),
+			sqlgraph.Edge(sqlgraph.O2O, true, creditscore.CustomerTable, creditscore.CustomerColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(csq.driver.Dialect(), step)
 		return fromU, nil

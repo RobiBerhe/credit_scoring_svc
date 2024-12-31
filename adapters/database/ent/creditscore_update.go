@@ -259,7 +259,7 @@ func (csu *CreditScoreUpdate) sqlSave(ctx context.Context) (n int, err error) {
 	}
 	if csu.mutation.CustomerCleared() {
 		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
+			Rel:     sqlgraph.O2O,
 			Inverse: true,
 			Table:   creditscore.CustomerTable,
 			Columns: []string{creditscore.CustomerColumn},
@@ -272,7 +272,7 @@ func (csu *CreditScoreUpdate) sqlSave(ctx context.Context) (n int, err error) {
 	}
 	if nodes := csu.mutation.CustomerIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
+			Rel:     sqlgraph.O2O,
 			Inverse: true,
 			Table:   creditscore.CustomerTable,
 			Columns: []string{creditscore.CustomerColumn},
@@ -566,7 +566,7 @@ func (csuo *CreditScoreUpdateOne) sqlSave(ctx context.Context) (_node *CreditSco
 	}
 	if csuo.mutation.CustomerCleared() {
 		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
+			Rel:     sqlgraph.O2O,
 			Inverse: true,
 			Table:   creditscore.CustomerTable,
 			Columns: []string{creditscore.CustomerColumn},
@@ -579,7 +579,7 @@ func (csuo *CreditScoreUpdateOne) sqlSave(ctx context.Context) (_node *CreditSco
 	}
 	if nodes := csuo.mutation.CustomerIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
+			Rel:     sqlgraph.O2O,
 			Inverse: true,
 			Table:   creditscore.CustomerTable,
 			Columns: []string{creditscore.CustomerColumn},

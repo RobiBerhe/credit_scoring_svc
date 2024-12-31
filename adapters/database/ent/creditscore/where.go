@@ -330,7 +330,7 @@ func HasCustomer() predicate.CreditScore {
 	return predicate.CreditScore(func(s *sql.Selector) {
 		step := sqlgraph.NewStep(
 			sqlgraph.From(Table, FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, CustomerTable, CustomerColumn),
+			sqlgraph.Edge(sqlgraph.O2O, true, CustomerTable, CustomerColumn),
 		)
 		sqlgraph.HasNeighbors(s, step)
 	})

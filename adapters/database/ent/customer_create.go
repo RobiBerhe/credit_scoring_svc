@@ -110,19 +110,23 @@ func (cc *CustomerCreate) AddAccounts(a ...*Account) *CustomerCreate {
 	return cc.AddAccountIDs(ids...)
 }
 
-// AddCreditScoreIDs adds the "credit_score" edge to the CreditScore entity by IDs.
-func (cc *CustomerCreate) AddCreditScoreIDs(ids ...uuid.UUID) *CustomerCreate {
-	cc.mutation.AddCreditScoreIDs(ids...)
+// SetCreditScoreID sets the "credit_score" edge to the CreditScore entity by ID.
+func (cc *CustomerCreate) SetCreditScoreID(id uuid.UUID) *CustomerCreate {
+	cc.mutation.SetCreditScoreID(id)
 	return cc
 }
 
-// AddCreditScore adds the "credit_score" edges to the CreditScore entity.
-func (cc *CustomerCreate) AddCreditScore(c ...*CreditScore) *CustomerCreate {
-	ids := make([]uuid.UUID, len(c))
-	for i := range c {
-		ids[i] = c[i].ID
+// SetNillableCreditScoreID sets the "credit_score" edge to the CreditScore entity by ID if the given value is not nil.
+func (cc *CustomerCreate) SetNillableCreditScoreID(id *uuid.UUID) *CustomerCreate {
+	if id != nil {
+		cc = cc.SetCreditScoreID(*id)
 	}
-	return cc.AddCreditScoreIDs(ids...)
+	return cc
+}
+
+// SetCreditScore sets the "credit_score" edge to the CreditScore entity.
+func (cc *CustomerCreate) SetCreditScore(c *CreditScore) *CustomerCreate {
+	return cc.SetCreditScoreID(c.ID)
 }
 
 // Mutation returns the CustomerMutation object of the builder.
@@ -298,7 +302,7 @@ func (cc *CustomerCreate) createSpec() (*Customer, *sqlgraph.CreateSpec) {
 	}
 	if nodes := cc.mutation.CreditScoreIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
+			Rel:     sqlgraph.O2O,
 			Inverse: false,
 			Table:   customer.CreditScoreTable,
 			Columns: []string{customer.CreditScoreColumn},

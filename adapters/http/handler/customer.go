@@ -15,7 +15,18 @@ type CustomerHandler struct {
 }
 
 func (handler *CustomerHandler) GetCustomer(c *gin.Context) {
-	c.JSON(200, gin.H{"msg": "customer handler"})
+	userId, err := uuid.Parse(c.Param("userId"))
+	if err != nil {
+		ex := exception.WithMessage("invalid customer id").WithStatus(400).WithType(exception.ErrInvalidRequest)
+		c.Error(ex)
+		return
+	}
+	res, gerr := handler.CustomerService.GetCustomer(userId)
+	if gerr != nil {
+		c.Error(gerr)
+		return
+	}
+	c.JSON(200, res)
 }
 
 func (handler *CustomerHandler) GetCustomerByPhoneNumber(c *gin.Context) {

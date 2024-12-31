@@ -284,7 +284,7 @@ func (csc *CreditScoreCreate) createSpec() (*CreditScore, *sqlgraph.CreateSpec) 
 	}
 	if nodes := csc.mutation.CustomerIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
+			Rel:     sqlgraph.O2O,
 			Inverse: true,
 			Table:   creditscore.CustomerTable,
 			Columns: []string{creditscore.CustomerColumn},

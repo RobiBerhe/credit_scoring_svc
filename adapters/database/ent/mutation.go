@@ -1405,8 +1405,7 @@ type CustomerMutation struct {
 	accounts            map[uuid.UUID]struct{}
 	removedaccounts     map[uuid.UUID]struct{}
 	clearedaccounts     bool
-	credit_score        map[uuid.UUID]struct{}
-	removedcredit_score map[uuid.UUID]struct{}
+	credit_score        *uuid.UUID
 	clearedcredit_score bool
 	done                bool
 	oldValue            func(context.Context) (*Customer, error)
@@ -1823,14 +1822,9 @@ func (m *CustomerMutation) ResetAccounts() {
 	m.removedaccounts = nil
 }
 
-// AddCreditScoreIDs adds the "credit_score" edge to the CreditScore entity by ids.
-func (m *CustomerMutation) AddCreditScoreIDs(ids ...uuid.UUID) {
-	if m.credit_score == nil {
-		m.credit_score = make(map[uuid.UUID]struct{})
-	}
-	for i := range ids {
-		m.credit_score[ids[i]] = struct{}{}
-	}
+// SetCreditScoreID sets the "credit_score" edge to the CreditScore entity by id.
+func (m *CustomerMutation) SetCreditScoreID(id uuid.UUID) {
+	m.credit_score = &id
 }
 
 // ClearCreditScore clears the "credit_score" edge to the CreditScore entity.
@@ -1843,29 +1837,20 @@ func (m *CustomerMutation) CreditScoreCleared() bool {
 	return m.clearedcredit_score
 }
 
-// RemoveCreditScoreIDs removes the "credit_score" edge to the CreditScore entity by IDs.
-func (m *CustomerMutation) RemoveCreditScoreIDs(ids ...uuid.UUID) {
-	if m.removedcredit_score == nil {
-		m.removedcredit_score = make(map[uuid.UUID]struct{})
-	}
-	for i := range ids {
-		delete(m.credit_score, ids[i])
-		m.removedcredit_score[ids[i]] = struct{}{}
-	}
-}
-
-// RemovedCreditScore returns the removed IDs of the "credit_score" edge to the CreditScore entity.
-func (m *CustomerMutation) RemovedCreditScoreIDs() (ids []uuid.UUID) {
-	for id := range m.removedcredit_score {
-		ids = append(ids, id)
+// CreditScoreID returns the "credit_score" edge ID in the mutation.
+func (m *CustomerMutation) CreditScoreID() (id uuid.UUID, exists bool) {
+	if m.credit_score != nil {
+		return *m.credit_score, true
 	}
 	return
 }
 
 // CreditScoreIDs returns the "credit_score" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// CreditScoreID instead. It exists only for internal usage by the builders.
 func (m *CustomerMutation) CreditScoreIDs() (ids []uuid.UUID) {
-	for id := range m.credit_score {
-		ids = append(ids, id)
+	if id := m.credit_score; id != nil {
+		ids = append(ids, *id)
 	}
 	return
 }
@@ -1874,7 +1859,6 @@ func (m *CustomerMutation) CreditScoreIDs() (ids []uuid.UUID) {
 func (m *CustomerMutation) ResetCreditScore() {
 	m.credit_score = nil
 	m.clearedcredit_score = false
-	m.removedcredit_score = nil
 }
 
 // Where appends a list predicates to the CustomerMutation builder.
@@ -2133,11 +2117,9 @@ func (m *CustomerMutation) AddedIDs(name string) []ent.Value {
 		}
 		return ids
 	case customer.EdgeCreditScore:
-		ids := make([]ent.Value, 0, len(m.credit_score))
-		for id := range m.credit_score {
-			ids = append(ids, id)
+		if id := m.credit_score; id != nil {
+			return []ent.Value{*id}
 		}
-		return ids
 	}
 	return nil
 }
@@ -2147,9 +2129,6 @@ func (m *CustomerMutation) RemovedEdges() []string {
 	edges := make([]string, 0, 2)
 	if m.removedaccounts != nil {
 		edges = append(edges, customer.EdgeAccounts)
-	}
-	if m.removedcredit_score != nil {
-		edges = append(edges, customer.EdgeCreditScore)
 	}
 	return edges
 }
@@ -2161,12 +2140,6 @@ func (m *CustomerMutation) RemovedIDs(name string) []ent.Value {
 	case customer.EdgeAccounts:
 		ids := make([]ent.Value, 0, len(m.removedaccounts))
 		for id := range m.removedaccounts {
-			ids = append(ids, id)
-		}
-		return ids
-	case customer.EdgeCreditScore:
-		ids := make([]ent.Value, 0, len(m.removedcredit_score))
-		for id := range m.removedcredit_score {
 			ids = append(ids, id)
 		}
 		return ids
@@ -2202,6 +2175,9 @@ func (m *CustomerMutation) EdgeCleared(name string) bool {
 // if that edge is not defined in the schema.
 func (m *CustomerMutation) ClearEdge(name string) error {
 	switch name {
+	case customer.EdgeCreditScore:
+		m.ClearCreditScore()
+		return nil
 	}
 	return fmt.Errorf("unknown Customer unique edge %s", name)
 }

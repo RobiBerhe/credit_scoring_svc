@@ -147,17 +147,10 @@ func ByAccounts(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	}
 }
 
-// ByCreditScoreCount orders the results by credit_score count.
-func ByCreditScoreCount(opts ...sql.OrderTermOption) OrderOption {
+// ByCreditScoreField orders the results by credit_score field.
+func ByCreditScoreField(field string, opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborsCount(s, newCreditScoreStep(), opts...)
-	}
-}
-
-// ByCreditScore orders the results by credit_score terms.
-func ByCreditScore(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborTerms(s, newCreditScoreStep(), append([]sql.OrderTerm{term}, terms...)...)
+		sqlgraph.OrderByNeighborTerms(s, newCreditScoreStep(), sql.OrderByField(field, opts...))
 	}
 }
 func newAccountsStep() *sqlgraph.Step {
@@ -171,6 +164,6 @@ func newCreditScoreStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(CreditScoreInverseTable, FieldID),
-		sqlgraph.Edge(sqlgraph.O2M, false, CreditScoreTable, CreditScoreColumn),
+		sqlgraph.Edge(sqlgraph.O2O, false, CreditScoreTable, CreditScoreColumn),
 	)
 }

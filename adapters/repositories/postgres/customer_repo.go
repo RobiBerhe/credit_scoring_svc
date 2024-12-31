@@ -5,6 +5,7 @@ import (
 	"credit_svc/adapters/database/ent"
 	"credit_svc/adapters/database/ent/customer"
 	"credit_svc/internal/account"
+	creditscore "credit_svc/internal/credit_score"
 	dcustomer "credit_svc/internal/customer"
 	"credit_svc/pkg/exception"
 	"log"
@@ -19,7 +20,7 @@ type CustomerRepository struct {
 // GetCustomerByPhoneNumber implements customer.CustomerRepository.
 func (cr *CustomerRepository) GetCustomerByPhoneNumber(phoneNumber string) (*dcustomer.Entity, *exception.Exception) {
 	// fetch a customer by phone number and also include customer's accounts
-	c, err := cr.Client.Customer.Query().Where(customer.PhoneNumber(phoneNumber)).WithAccounts().First(context.Background())
+	c, err := cr.Client.Customer.Query().Where(customer.PhoneNumber(phoneNumber)).WithAccounts().WithCreditScore().First(context.Background())
 	if err != nil {
 		if err.(*ent.NotFoundError) != nil {
 			return nil, exception.NotFoundError("Customer not found")
@@ -39,6 +40,18 @@ func toDomainCustomer(c *ent.Customer) *dcustomer.Entity {
 			CustomerId: c.ID,
 		})
 	}
+	cscore := c.Edges.CreditScore
+	if cscore == nil {
+		return &dcustomer.Entity{
+			ID:         c.ID,
+			FirstName:  c.FirstName,
+			MiddleName: c.MiddleName,
+			LastName:   c.LastName,
+			BirthDate:  dcustomer.Date{Time: c.BirthDate},
+			PhoneNumer: c.PhoneNumber,
+			Accounts:   cacs,
+		}
+	}
 
 	return &dcustomer.Entity{
 		ID:         c.ID,
@@ -48,6 +61,16 @@ func toDomainCustomer(c *ent.Customer) *dcustomer.Entity {
 		BirthDate:  dcustomer.Date{Time: c.BirthDate},
 		PhoneNumer: c.PhoneNumber,
 		Accounts:   cacs,
+		CreditScore: creditscore.Entity{
+			Id:                          c.Edges.CreditScore.ID,
+			CustomerId:                  c.ID,
+			PaymentHistoryWeight:        c.Edges.CreditScore.PaymentHistory,
+			CreditUtilizationWeight:     c.Edges.CreditScore.CreditUtilization,
+			LengthOfCreditHistoryWeight: c.Edges.CreditScore.LengthOfCreditHistory,
+			TypesOfCreditAccountsWeight: c.Edges.CreditScore.TypesOfCreditAccounts,
+			RecentCreditInquiriesWeight: c.Edges.CreditScore.RecentCreditInquiries,
+			Value:                       c.Edges.CreditScore.Value,
+		},
 	}
 }
 
@@ -68,7 +91,8 @@ func (cr *CustomerRepository) CreateCustomer(customer *dcustomer.Entity) (*dcust
 
 // GetCustomer implements customer.CustomerRepository.
 func (cr *CustomerRepository) GetCustomer(userId uuid.UUID) (*dcustomer.Entity, *exception.Exception) {
-	c, err := cr.Client.Customer.Get(context.Background(), userId)
+	// c, err := cr.Client.Customer.Get(context.Background(), userId)
+	c, err := cr.Client.Customer.Query().Where(customer.IDEQ(userId)).WithAccounts().WithCreditScore().First(context.Background())
 	if err != nil {
 		if err.(*ent.NotFoundError) != nil {
 			return nil, exception.NotFoundError("Customer not found")

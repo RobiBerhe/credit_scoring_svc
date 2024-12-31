@@ -3,6 +3,7 @@
 package ent
 
 import (
+	"credit_svc/adapters/database/ent/creditscore"
 	"credit_svc/adapters/database/ent/customer"
 	"fmt"
 	"strings"
@@ -43,7 +44,7 @@ type CustomerEdges struct {
 	// Accounts holds the value of the accounts edge.
 	Accounts []*Account `json:"accounts,omitempty"`
 	// CreditScore holds the value of the credit_score edge.
-	CreditScore []*CreditScore `json:"credit_score,omitempty"`
+	CreditScore *CreditScore `json:"credit_score,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
 	loadedTypes [2]bool
@@ -59,10 +60,12 @@ func (e CustomerEdges) AccountsOrErr() ([]*Account, error) {
 }
 
 // CreditScoreOrErr returns the CreditScore value or an error if the edge
-// was not loaded in eager-loading.
-func (e CustomerEdges) CreditScoreOrErr() ([]*CreditScore, error) {
-	if e.loadedTypes[1] {
+// was not loaded in eager-loading, or loaded but was not found.
+func (e CustomerEdges) CreditScoreOrErr() (*CreditScore, error) {
+	if e.CreditScore != nil {
 		return e.CreditScore, nil
+	} else if e.loadedTypes[1] {
+		return nil, &NotFoundError{label: creditscore.Label}
 	}
 	return nil, &NotLoadedError{edge: "credit_score"}
 }

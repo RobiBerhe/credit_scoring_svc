@@ -44,7 +44,7 @@ var (
 		{Name: "types_of_credit_accounts", Type: field.TypeInt, Default: 0},
 		{Name: "recent_credit_inquiries", Type: field.TypeInt, Default: 0},
 		{Name: "value", Type: field.TypeInt, Default: 0},
-		{Name: "customer_credit_score", Type: field.TypeUUID, Nullable: true},
+		{Name: "customer_credit_score", Type: field.TypeUUID, Unique: true, Nullable: true},
 	}
 	// CreditScoresTable holds the schema information for the "credit_scores" table.
 	CreditScoresTable = &schema.Table{

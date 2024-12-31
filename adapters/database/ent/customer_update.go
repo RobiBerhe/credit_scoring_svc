@@ -144,19 +144,23 @@ func (cu *CustomerUpdate) AddAccounts(a ...*Account) *CustomerUpdate {
 	return cu.AddAccountIDs(ids...)
 }
 
-// AddCreditScoreIDs adds the "credit_score" edge to the CreditScore entity by IDs.
-func (cu *CustomerUpdate) AddCreditScoreIDs(ids ...uuid.UUID) *CustomerUpdate {
-	cu.mutation.AddCreditScoreIDs(ids...)
+// SetCreditScoreID sets the "credit_score" edge to the CreditScore entity by ID.
+func (cu *CustomerUpdate) SetCreditScoreID(id uuid.UUID) *CustomerUpdate {
+	cu.mutation.SetCreditScoreID(id)
 	return cu
 }
 
-// AddCreditScore adds the "credit_score" edges to the CreditScore entity.
-func (cu *CustomerUpdate) AddCreditScore(c ...*CreditScore) *CustomerUpdate {
-	ids := make([]uuid.UUID, len(c))
-	for i := range c {
-		ids[i] = c[i].ID
+// SetNillableCreditScoreID sets the "credit_score" edge to the CreditScore entity by ID if the given value is not nil.
+func (cu *CustomerUpdate) SetNillableCreditScoreID(id *uuid.UUID) *CustomerUpdate {
+	if id != nil {
+		cu = cu.SetCreditScoreID(*id)
 	}
-	return cu.AddCreditScoreIDs(ids...)
+	return cu
+}
+
+// SetCreditScore sets the "credit_score" edge to the CreditScore entity.
+func (cu *CustomerUpdate) SetCreditScore(c *CreditScore) *CustomerUpdate {
+	return cu.SetCreditScoreID(c.ID)
 }
 
 // Mutation returns the CustomerMutation object of the builder.
@@ -185,25 +189,10 @@ func (cu *CustomerUpdate) RemoveAccounts(a ...*Account) *CustomerUpdate {
 	return cu.RemoveAccountIDs(ids...)
 }
 
-// ClearCreditScore clears all "credit_score" edges to the CreditScore entity.
+// ClearCreditScore clears the "credit_score" edge to the CreditScore entity.
 func (cu *CustomerUpdate) ClearCreditScore() *CustomerUpdate {
 	cu.mutation.ClearCreditScore()
 	return cu
-}
-
-// RemoveCreditScoreIDs removes the "credit_score" edge to CreditScore entities by IDs.
-func (cu *CustomerUpdate) RemoveCreditScoreIDs(ids ...uuid.UUID) *CustomerUpdate {
-	cu.mutation.RemoveCreditScoreIDs(ids...)
-	return cu
-}
-
-// RemoveCreditScore removes "credit_score" edges to CreditScore entities.
-func (cu *CustomerUpdate) RemoveCreditScore(c ...*CreditScore) *CustomerUpdate {
-	ids := make([]uuid.UUID, len(c))
-	for i := range c {
-		ids[i] = c[i].ID
-	}
-	return cu.RemoveCreditScoreIDs(ids...)
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -338,7 +327,7 @@ func (cu *CustomerUpdate) sqlSave(ctx context.Context) (n int, err error) {
 	}
 	if cu.mutation.CreditScoreCleared() {
 		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
+			Rel:     sqlgraph.O2O,
 			Inverse: false,
 			Table:   customer.CreditScoreTable,
 			Columns: []string{customer.CreditScoreColumn},
@@ -346,28 +335,12 @@ func (cu *CustomerUpdate) sqlSave(ctx context.Context) (n int, err error) {
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(creditscore.FieldID, field.TypeUUID),
 			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := cu.mutation.RemovedCreditScoreIDs(); len(nodes) > 0 && !cu.mutation.CreditScoreCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   customer.CreditScoreTable,
-			Columns: []string{customer.CreditScoreColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(creditscore.FieldID, field.TypeUUID),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
 	}
 	if nodes := cu.mutation.CreditScoreIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
+			Rel:     sqlgraph.O2O,
 			Inverse: false,
 			Table:   customer.CreditScoreTable,
 			Columns: []string{customer.CreditScoreColumn},
@@ -514,19 +487,23 @@ func (cuo *CustomerUpdateOne) AddAccounts(a ...*Account) *CustomerUpdateOne {
 	return cuo.AddAccountIDs(ids...)
 }
 
-// AddCreditScoreIDs adds the "credit_score" edge to the CreditScore entity by IDs.
-func (cuo *CustomerUpdateOne) AddCreditScoreIDs(ids ...uuid.UUID) *CustomerUpdateOne {
-	cuo.mutation.AddCreditScoreIDs(ids...)
+// SetCreditScoreID sets the "credit_score" edge to the CreditScore entity by ID.
+func (cuo *CustomerUpdateOne) SetCreditScoreID(id uuid.UUID) *CustomerUpdateOne {
+	cuo.mutation.SetCreditScoreID(id)
 	return cuo
 }
 
-// AddCreditScore adds the "credit_score" edges to the CreditScore entity.
-func (cuo *CustomerUpdateOne) AddCreditScore(c ...*CreditScore) *CustomerUpdateOne {
-	ids := make([]uuid.UUID, len(c))
-	for i := range c {
-		ids[i] = c[i].ID
+// SetNillableCreditScoreID sets the "credit_score" edge to the CreditScore entity by ID if the given value is not nil.
+func (cuo *CustomerUpdateOne) SetNillableCreditScoreID(id *uuid.UUID) *CustomerUpdateOne {
+	if id != nil {
+		cuo = cuo.SetCreditScoreID(*id)
 	}
-	return cuo.AddCreditScoreIDs(ids...)
+	return cuo
+}
+
+// SetCreditScore sets the "credit_score" edge to the CreditScore entity.
+func (cuo *CustomerUpdateOne) SetCreditScore(c *CreditScore) *CustomerUpdateOne {
+	return cuo.SetCreditScoreID(c.ID)
 }
 
 // Mutation returns the CustomerMutation object of the builder.
@@ -555,25 +532,10 @@ func (cuo *CustomerUpdateOne) RemoveAccounts(a ...*Account) *CustomerUpdateOne {
 	return cuo.RemoveAccountIDs(ids...)
 }
 
-// ClearCreditScore clears all "credit_score" edges to the CreditScore entity.
+// ClearCreditScore clears the "credit_score" edge to the CreditScore entity.
 func (cuo *CustomerUpdateOne) ClearCreditScore() *CustomerUpdateOne {
 	cuo.mutation.ClearCreditScore()
 	return cuo
-}
-
-// RemoveCreditScoreIDs removes the "credit_score" edge to CreditScore entities by IDs.
-func (cuo *CustomerUpdateOne) RemoveCreditScoreIDs(ids ...uuid.UUID) *CustomerUpdateOne {
-	cuo.mutation.RemoveCreditScoreIDs(ids...)
-	return cuo
-}
-
-// RemoveCreditScore removes "credit_score" edges to CreditScore entities.
-func (cuo *CustomerUpdateOne) RemoveCreditScore(c ...*CreditScore) *CustomerUpdateOne {
-	ids := make([]uuid.UUID, len(c))
-	for i := range c {
-		ids[i] = c[i].ID
-	}
-	return cuo.RemoveCreditScoreIDs(ids...)
 }
 
 // Where appends a list predicates to the CustomerUpdate builder.
@@ -738,7 +700,7 @@ func (cuo *CustomerUpdateOne) sqlSave(ctx context.Context) (_node *Customer, err
 	}
 	if cuo.mutation.CreditScoreCleared() {
 		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
+			Rel:     sqlgraph.O2O,
 			Inverse: false,
 			Table:   customer.CreditScoreTable,
 			Columns: []string{customer.CreditScoreColumn},
@@ -746,28 +708,12 @@ func (cuo *CustomerUpdateOne) sqlSave(ctx context.Context) (_node *Customer, err
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(creditscore.FieldID, field.TypeUUID),
 			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := cuo.mutation.RemovedCreditScoreIDs(); len(nodes) > 0 && !cuo.mutation.CreditScoreCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   customer.CreditScoreTable,
-			Columns: []string{customer.CreditScoreColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(creditscore.FieldID, field.TypeUUID),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
 	}
 	if nodes := cuo.mutation.CreditScoreIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
+			Rel:     sqlgraph.O2O,
 			Inverse: false,
 			Table:   customer.CreditScoreTable,
 			Columns: []string{customer.CreditScoreColumn},
