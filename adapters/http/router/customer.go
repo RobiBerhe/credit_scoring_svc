@@ -12,12 +12,14 @@ import (
 
 func Customer(rg *gin.RouterGroup, client *ent.Client) *gin.RouterGroup {
 	crepo := postgres.NewCustomerRepository(client)
+	arepo := postgres.NewAccountRepository(client, crepo)
 	svc := customer.NewService(crepo)
-	accountSvc := account.NewService()
+	accountSvc := account.NewService(arepo)
 	ch := handler.NewCustomerHandler(&svc, &accountSvc)
 
 	cg := rg.Group("/customers")
 	{
+		cg.GET("/phone/:phone", ch.GetCustomerByPhoneNumber)
 		cg.GET("/:userId", ch.GetCustomer)
 		cg.POST("/", ch.CreateCustomer)
 		cg.PUT("/:userId", ch.UpdateCustomer)

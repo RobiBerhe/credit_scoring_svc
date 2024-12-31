@@ -3,7 +3,6 @@ package customer
 import (
 	"credit_svc/pkg/exception"
 	"credit_svc/pkg/validator"
-	"strings"
 )
 
 type CreateCustomerRequest struct {
@@ -14,9 +13,15 @@ type CreateCustomerResponse struct {
 	Customer *Entity `json:"customer"`
 }
 
+type GetCustomerResponse struct {
+	Customer *Entity `json:"customer"`
+}
+
 func (req *CreateCustomerRequest) Validate() *exception.Exception {
 	if errMgs := validator.Validate(req.Customer); len(errMgs) > 0 {
-		return exception.WithMessage(strings.Join(errMgs, ", ")).WithStatus(400)
+		// return exception.WithMessage(strings.Join(errMgs, ", ")).WithStatus(400)
+		// return exception.WithMessage(strings.Join(errMgs, ", ")).WithType(exception.ErrInvalidRequest)
+		return exception.ValidationError(errMgs)
 	}
 	return nil
 }

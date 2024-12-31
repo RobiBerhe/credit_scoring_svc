@@ -2,6 +2,7 @@ package router
 
 import (
 	"credit_svc/adapters/database/ent"
+	"credit_svc/adapters/http/middleware"
 
 	"github.com/gin-contrib/cors"
 	"github.com/gin-gonic/gin"
@@ -17,6 +18,8 @@ func NewRouter(client *ent.Client) *gin.Engine {
 		ExposeHeaders:    []string{"Content-Length"},
 		AllowCredentials: true,
 	}))
+	// server.Use(middleware.MiddlewareTest())
+	server.Use(middleware.ErrorHandler())
 	rg := server.Group("/api")
 	{
 		Customer(rg, client)

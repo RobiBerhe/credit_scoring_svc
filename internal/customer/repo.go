@@ -1,9 +1,14 @@
 package customer
 
-import "credit_svc/pkg/exception"
+import (
+	"credit_svc/pkg/exception"
+
+	"github.com/google/uuid"
+)
 
 type CustomerRepository interface {
 	CreateCustomer(customer *Entity) (*Entity, *exception.Exception)
-	GetCustomer(userId string) (*Entity, error)
+	GetCustomer(userId uuid.UUID) (*Entity, *exception.Exception)
+	GetCustomerByPhoneNumber(phoneNumber string) (*Entity, *exception.Exception)
 	UpdateCustomer(customer *Entity) (*Entity, error)
 }

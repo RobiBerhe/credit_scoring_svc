@@ -3,6 +3,7 @@ package handler
 import (
 	"credit_svc/internal/account"
 	"credit_svc/internal/customer"
+	"credit_svc/pkg/exception"
 
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
@@ -17,6 +18,18 @@ func (handler *CustomerHandler) GetCustomer(c *gin.Context) {
 	c.JSON(200, gin.H{"msg": "customer handler"})
 }
 
+func (handler *CustomerHandler) GetCustomerByPhoneNumber(c *gin.Context) {
+	// get phone number from param
+	phone := c.Param("phone")
+	// call service to get customer by phone number
+	res, err := handler.CustomerService.GetCustomerByPhoneNumber(phone)
+	if err != nil {
+		c.Error(err)
+		return
+	}
+	c.JSON(200, res)
+}
+
 func (handler *CustomerHandler) CreateCustomer(c *gin.Context) {
 	var req customer.CreateCustomerRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
@@ -25,7 +38,7 @@ func (handler *CustomerHandler) CreateCustomer(c *gin.Context) {
 	}
 	res, err := handler.CustomerService.CreateCustomer(req)
 	if err != nil {
-		c.JSON(err.Status, gin.H{"error": err.Message})
+		c.Error(err)
 		return
 	}
 	c.JSON(201, res)
@@ -47,7 +60,8 @@ func (handler *CustomerHandler) GetCustomerAccount(c *gin.Context) {
 func (handler *CustomerHandler) CreateCustomerAccount(c *gin.Context) {
 	customerId, err := uuid.Parse(c.Param("userId"))
 	if err != nil {
-		c.JSON(400, gin.H{"error": "invalid customer id"})
+		ex := exception.WithMessage("invalid customer id").WithStatus(400).WithType(exception.ErrInvalidRequest)
+		c.Error(ex)
 		return
 	}
 	var req account.CreateAccountRequest
@@ -58,11 +72,11 @@ func (handler *CustomerHandler) CreateCustomerAccount(c *gin.Context) {
 	req.Account.CustomerId = customerId
 	res, aerr := handler.AccountService.CreateCustomerAccount(req)
 	if aerr != nil {
-		c.JSON(aerr.Status, gin.H{"error": aerr.Message})
+		c.Error(aerr)
 		return
 	}
 
-	c.JSON(201, gin.H{"msg": res})
+	c.JSON(201, res)
 }
 
 func (handler *CustomerHandler) UpdateCustomerAccount(c *gin.Context) {

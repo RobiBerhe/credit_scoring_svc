@@ -7,15 +7,20 @@ type Service interface {
 }
 
 type ServiceImpl struct {
+	AccountRepository
 }
 
 func (s *ServiceImpl) CreateCustomerAccount(req CreateAccountRequest) (*CreateAccountResponse, *exception.Exception) {
 	if err := req.Validate(); err != nil {
 		return nil, err
 	}
-	return nil, nil
+	acc, err := s.AccountRepository.CreateAccount(&req.Account)
+	if err != nil {
+		return nil, err
+	}
+	return &CreateAccountResponse{Account: acc}, nil
 }
 
-func NewService() Service {
-	return &ServiceImpl{}
+func NewService(arepo AccountRepository) Service {
+	return &ServiceImpl{AccountRepository: arepo}
 }

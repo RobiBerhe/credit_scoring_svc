@@ -6,6 +6,8 @@ import (
 	"encoding/json"
 	"log"
 	"time"
+
+	"github.com/google/uuid"
 )
 
 type Date struct {
@@ -32,12 +34,12 @@ func (t *Date) UnmarshalJSON(b []byte) error {
 }
 
 type Entity struct {
-	ID          string             `json:"id"`
+	ID          uuid.UUID          `json:"id"`
 	FirstName   string             `json:"first_name" validate:"required,min=3"`
 	MiddleName  string             `json:"middle_name" validate:"required,min=3"`
 	LastName    string             `json:"last_name" validate:"required,min=3"`
 	PhoneNumer  string             `json:"phone_number" validate:"required"`
 	BirthDate   Date               `json:"birth_date" validate:"required"`
-	Account     []account.Entity   `json:"accounts,omitempty"`
+	Accounts    []account.Entity   `json:"accounts"`
 	CreditScore creditscore.Entity `json:"credit_score,omitempty"` // we need to decide whether we want to store the credit score in the account or in the customer
 }
