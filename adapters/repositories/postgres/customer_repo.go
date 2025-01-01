@@ -38,6 +38,7 @@ func toDomainCustomer(c *ent.Customer) *dcustomer.Entity {
 			AccountId:  ca.ID,
 			Name:       ca.Name,
 			CustomerId: c.ID,
+			Status:     account.AccountStatus(ca.Status),
 		})
 	}
 	cscore := c.Edges.CreditScore

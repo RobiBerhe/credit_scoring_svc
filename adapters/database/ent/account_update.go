@@ -44,6 +44,20 @@ func (au *AccountUpdate) SetNillableName(s *string) *AccountUpdate {
 	return au
 }
 
+// SetStatus sets the "status" field.
+func (au *AccountUpdate) SetStatus(a account.Status) *AccountUpdate {
+	au.mutation.SetStatus(a)
+	return au
+}
+
+// SetNillableStatus sets the "status" field if the given value is not nil.
+func (au *AccountUpdate) SetNillableStatus(a *account.Status) *AccountUpdate {
+	if a != nil {
+		au.SetStatus(*a)
+	}
+	return au
+}
+
 // SetCustomerID sets the "customer" edge to the Customer entity by ID.
 func (au *AccountUpdate) SetCustomerID(id uuid.UUID) *AccountUpdate {
 	au.mutation.SetCustomerID(id)
@@ -144,6 +158,11 @@ func (au *AccountUpdate) check() error {
 			return &ValidationError{Name: "name", err: fmt.Errorf(`ent: validator failed for field "Account.name": %w`, err)}
 		}
 	}
+	if v, ok := au.mutation.Status(); ok {
+		if err := account.StatusValidator(v); err != nil {
+			return &ValidationError{Name: "status", err: fmt.Errorf(`ent: validator failed for field "Account.status": %w`, err)}
+		}
+	}
 	return nil
 }
 
@@ -161,6 +180,9 @@ func (au *AccountUpdate) sqlSave(ctx context.Context) (n int, err error) {
 	}
 	if value, ok := au.mutation.Name(); ok {
 		_spec.SetField(account.FieldName, field.TypeString, value)
+	}
+	if value, ok := au.mutation.Status(); ok {
+		_spec.SetField(account.FieldStatus, field.TypeEnum, value)
 	}
 	if au.mutation.CustomerCleared() {
 		edge := &sqlgraph.EdgeSpec{
@@ -266,6 +288,20 @@ func (auo *AccountUpdateOne) SetName(s string) *AccountUpdateOne {
 func (auo *AccountUpdateOne) SetNillableName(s *string) *AccountUpdateOne {
 	if s != nil {
 		auo.SetName(*s)
+	}
+	return auo
+}
+
+// SetStatus sets the "status" field.
+func (auo *AccountUpdateOne) SetStatus(a account.Status) *AccountUpdateOne {
+	auo.mutation.SetStatus(a)
+	return auo
+}
+
+// SetNillableStatus sets the "status" field if the given value is not nil.
+func (auo *AccountUpdateOne) SetNillableStatus(a *account.Status) *AccountUpdateOne {
+	if a != nil {
+		auo.SetStatus(*a)
 	}
 	return auo
 }
@@ -383,6 +419,11 @@ func (auo *AccountUpdateOne) check() error {
 			return &ValidationError{Name: "name", err: fmt.Errorf(`ent: validator failed for field "Account.name": %w`, err)}
 		}
 	}
+	if v, ok := auo.mutation.Status(); ok {
+		if err := account.StatusValidator(v); err != nil {
+			return &ValidationError{Name: "status", err: fmt.Errorf(`ent: validator failed for field "Account.status": %w`, err)}
+		}
+	}
 	return nil
 }
 
@@ -417,6 +458,9 @@ func (auo *AccountUpdateOne) sqlSave(ctx context.Context) (_node *Account, err e
 	}
 	if value, ok := auo.mutation.Name(); ok {
 		_spec.SetField(account.FieldName, field.TypeString, value)
+	}
+	if value, ok := auo.mutation.Status(); ok {
+		_spec.SetField(account.FieldStatus, field.TypeEnum, value)
 	}
 	if auo.mutation.CustomerCleared() {
 		edge := &sqlgraph.EdgeSpec{

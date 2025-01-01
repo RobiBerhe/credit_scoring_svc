@@ -14,10 +14,16 @@ type AccountRepository struct {
 	CustomerRepository customer.CustomerRepository
 }
 
+// MakePaymentHisotry implements account.AccountRepository.
+func (ar *AccountRepository) MakePaymentHisotry(req *account.MakePaymentHistoryRequest) (*account.Entity, *exception.Exception) {
+	panic("unimplemented")
+}
+
 func toDomainAccount(a *ent.Account) *account.Entity {
 	return &account.Entity{
 		AccountId: a.ID,
 		Name:      a.Name,
+		Status:    account.AccountStatus(a.Status),
 	}
 }
 

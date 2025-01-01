@@ -17,6 +17,7 @@ func (Account) Fields() []ent.Field {
 	return []ent.Field{
 		field.UUID("id", uuid.UUID{}).Default(uuid.New).Unique().Immutable(),
 		field.String("name").NotEmpty(),
+		field.Enum("status").Values("PENDING", "ACTIVE", "CLOSED").Default("PENDING"),
 	}
 }
 

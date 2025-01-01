@@ -81,7 +81,7 @@ func (handler *CustomerHandler) CreateCustomerAccount(c *gin.Context) {
 		return
 	}
 	req.Account.CustomerId = customerId
-	res, aerr := handler.AccountService.CreateCustomerAccount(req)
+	res, aerr := handler.AccountService.CreateCustomerAccount(&req)
 	if aerr != nil {
 		c.Error(aerr)
 		return

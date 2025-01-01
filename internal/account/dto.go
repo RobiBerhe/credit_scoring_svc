@@ -1,8 +1,12 @@
 package account
 
 import (
+	paymenthistory "credit_svc/internal/payment_history"
+	"credit_svc/pkg/date"
 	"credit_svc/pkg/exception"
 	"credit_svc/pkg/validator"
+
+	"github.com/google/uuid"
 )
 
 type CreateAccountRequest struct {
@@ -18,4 +22,22 @@ func (req *CreateAccountRequest) Validate() *exception.Exception {
 		return exception.ValidationError(errMgs)
 	}
 	return nil
+}
+
+type MakePaymentHistoryRequest struct {
+	AccountID   uuid.UUID                    `json:"account_id" validate:"required"`
+	DueDate     date.Date                    `json:"due_date" validate:"required"`
+	Status      paymenthistory.PaymentStatus `json:"status" validate:"required"`
+	PaymentDate date.Date                    `json:"payment_date" validate:"required"`
+}
+
+func (req *MakePaymentHistoryRequest) Validate() *exception.Exception {
+	if errMgs := validator.Validate(req); len(errMgs) > 0 {
+		return exception.ValidationError(errMgs)
+	}
+	return nil
+}
+
+type MakePaymentResponse struct {
+	Account *Entity `json:"account"`
 }

@@ -12,6 +12,7 @@ var (
 	AccountsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUUID, Unique: true},
 		{Name: "name", Type: field.TypeString},
+		{Name: "status", Type: field.TypeEnum, Enums: []string{"PENDING", "ACTIVE", "CLOSED"}, Default: "PENDING"},
 		{Name: "account_customer", Type: field.TypeUUID, Nullable: true},
 		{Name: "customer_accounts", Type: field.TypeUUID, Nullable: true},
 	}
@@ -23,13 +24,13 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "accounts_customers_customer",
-				Columns:    []*schema.Column{AccountsColumns[2]},
+				Columns:    []*schema.Column{AccountsColumns[3]},
 				RefColumns: []*schema.Column{CustomersColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "accounts_customers_accounts",
-				Columns:    []*schema.Column{AccountsColumns[3]},
+				Columns:    []*schema.Column{AccountsColumns[4]},
 				RefColumns: []*schema.Column{CustomersColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
