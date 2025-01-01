@@ -23,6 +23,7 @@ func NewRouter(client *ent.Client) *gin.Engine {
 	rg := server.Group("/api")
 	{
 		Customer(rg, client)
+		Account(rg, client)
 	}
 
 	return server

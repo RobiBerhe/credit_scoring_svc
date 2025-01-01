@@ -3,10 +3,15 @@ package postgres
 import (
 	"context"
 	"credit_svc/adapters/database/ent"
-	"credit_svc/internal/account"
+	"credit_svc/adapters/database/ent/account"
+	"credit_svc/adapters/database/ent/paymenthistory"
+	daccount "credit_svc/internal/account"
 	"credit_svc/internal/customer"
+	dpaymenthistory "credit_svc/internal/payment_history"
 	"credit_svc/pkg/exception"
 	"log"
+
+	"github.com/google/uuid"
 )
 
 type AccountRepository struct {
@@ -14,21 +19,64 @@ type AccountRepository struct {
 	CustomerRepository customer.CustomerRepository
 }
 
-// MakePaymentHisotry implements account.AccountRepository.
-func (ar *AccountRepository) MakePaymentHisotry(req *account.MakePaymentHistoryRequest) (*account.Entity, *exception.Exception) {
-	panic("unimplemented")
+// GetPaymentHistories implements account.AccountRepository.
+func (ar *AccountRepository) GetPaymentHistories(accountId uuid.UUID) (*daccount.Entity, *exception.Exception) {
+	acc, err := ar.getAccount(accountId)
+	if err != nil {
+		return nil, err
+	}
+	phs, qerr := acc.QueryPaymentHistories().All(context.Background())
+	if qerr != nil {
+		return nil, exception.InternalServerError("Error getting payment histories", err)
+	}
+	log.Println(phs)
+	dacc := toDomainAccount(acc)
+	for _, ph := range phs {
+		dacc.PaymentHistories = append(dacc.PaymentHistories, *toDomainPaymentHistory(ph))
+	}
+	return dacc, nil
 }
 
-func toDomainAccount(a *ent.Account) *account.Entity {
-	return &account.Entity{
+// MakePaymentHisotry implements account.AccountRepository.
+func (ar *AccountRepository) MakePaymentHisotry(req *daccount.MakePaymentHistoryRequest) (*daccount.Entity, *exception.Exception) {
+	acc, err := ar.Client.Account.Query().Where(account.ID(req.AccountID)).First(context.Background())
+	if err != nil {
+		if err.(*ent.NotFoundError) != nil {
+			return nil, exception.NotFoundError("Account not found")
+		}
+		return nil, exception.InternalServerError("Error getting account", err)
+	}
+	_, err = ar.Client.PaymentHistory.Create().
+		SetStatus(paymenthistory.Status(req.Status)).
+		SetDueDate(req.DueDate.Time).
+		SetPaymentDate(req.PaymentDate.Time).
+		SetAccount(acc).
+		Save(context.Background())
+	if err != nil {
+		return nil, exception.InternalServerError("Error saving payment history", err)
+	}
+	return toDomainAccount(acc), nil
+}
+
+func toDomainAccount(a *ent.Account) *daccount.Entity {
+	return &daccount.Entity{
 		AccountId: a.ID,
 		Name:      a.Name,
-		Status:    account.AccountStatus(a.Status),
+		Status:    daccount.AccountStatus(a.Status),
+	}
+}
+
+func toDomainPaymentHistory(ph *ent.PaymentHistory) *dpaymenthistory.Entity {
+	return &dpaymenthistory.Entity{
+		PaymentHistoryId: ph.ID,
+		Status:           dpaymenthistory.PaymentStatus(ph.Status),
+		DueDate:          ph.DueDate,
+		PaymentDate:      ph.PaymentDate,
 	}
 }
 
 // CreateAccount implements account.AccountRepository.
-func (ar *AccountRepository) CreateAccount(account *account.Entity) (*account.Entity, *exception.Exception) {
+func (ar *AccountRepository) CreateAccount(account *daccount.Entity) (*daccount.Entity, *exception.Exception) {
 	// customerEntity, err := ar.CustomerRepository.GetCustomer(account.CustomerId)
 	// if err != nil {
 	// 	// if err.Type == exception.ErrNotFound {
@@ -81,16 +129,34 @@ func (ar *AccountRepository) CreateAccount(account *account.Entity) (*account.En
 
 }
 
+func (ar *AccountRepository) getAccount(accountId uuid.UUID) (*ent.Account, *exception.Exception) {
+	acc, err := ar.Client.Account.Query().Where(account.ID(accountId)).First(context.Background())
+	if err != nil {
+		if err.(*ent.NotFoundError) != nil {
+			return nil, exception.NotFoundError("Account not found")
+		}
+		return nil, exception.InternalServerError("Error getting account", err)
+	}
+	return acc, nil
+}
+
 // GetAccount implements account.AccountRepository.
-func (a *AccountRepository) GetAccount(accountId string) (*account.Entity, *exception.Exception) {
-	panic("unimplemented")
+func (ar *AccountRepository) GetAccount(accountId uuid.UUID) (*daccount.Entity, *exception.Exception) {
+	acc, err := ar.Client.Account.Query().Where(account.ID(accountId)).First(context.Background())
+	if err != nil {
+		if err.(*ent.NotFoundError) != nil {
+			return nil, exception.NotFoundError("Account not found")
+		}
+		return nil, exception.InternalServerError("Error getting account", err)
+	}
+	return toDomainAccount(acc), nil
 }
 
 // UpdateAccount implements account.AccountRepository.
-func (a *AccountRepository) UpdateAccount(account *account.Entity) (*account.Entity, *exception.Exception) {
+func (a *AccountRepository) UpdateAccount(account *daccount.Entity) (*daccount.Entity, *exception.Exception) {
 	panic("unimplemented")
 }
 
-func NewAccountRepository(client *ent.Client, crepo customer.CustomerRepository) account.AccountRepository {
+func NewAccountRepository(client *ent.Client, crepo customer.CustomerRepository) daccount.AccountRepository {
 	return &AccountRepository{Client: client, CustomerRepository: crepo}
 }

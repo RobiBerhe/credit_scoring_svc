@@ -1,14 +1,29 @@
 package account
 
-import "credit_svc/pkg/exception"
+import (
+	"credit_svc/pkg/exception"
+
+	"github.com/google/uuid"
+)
 
 type Service interface {
 	CreateCustomerAccount(req *CreateAccountRequest) (*CreateAccountResponse, *exception.Exception)
 	MakePaymentHistory(req *MakePaymentHistoryRequest) (*MakePaymentResponse, *exception.Exception)
+	GetPaymentHistories(accountId uuid.UUID) (*GetPaymentHistoriesResponse, *exception.Exception)
 }
 
 type ServiceImpl struct {
 	AccountRepository
+}
+
+// GetPaymentHistories implements Service.
+// Subtle: this method shadows the method (AccountRepository).GetPaymentHistories of ServiceImpl.AccountRepository.
+func (s *ServiceImpl) GetPaymentHistories(accountId uuid.UUID) (*GetPaymentHistoriesResponse, *exception.Exception) {
+	acc, err := s.AccountRepository.GetPaymentHistories(accountId)
+	if err != nil {
+		return nil, err
+	}
+	return &GetPaymentHistoriesResponse{AccountId: acc.AccountId.String(), PaymentHistories: acc.PaymentHistories}, nil
 }
 
 // MakePaymentHistory implements Service.

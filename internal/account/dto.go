@@ -27,7 +27,7 @@ func (req *CreateAccountRequest) Validate() *exception.Exception {
 type MakePaymentHistoryRequest struct {
 	AccountID   uuid.UUID                    `json:"account_id" validate:"required"`
 	DueDate     date.Date                    `json:"due_date" validate:"required"`
-	Status      paymenthistory.PaymentStatus `json:"status" validate:"required"`
+	Status      paymenthistory.PaymentStatus `json:"status"` //will assgin default value based on due date and payment date comparison
 	PaymentDate date.Date                    `json:"payment_date" validate:"required"`
 }
 
@@ -40,4 +40,9 @@ func (req *MakePaymentHistoryRequest) Validate() *exception.Exception {
 
 type MakePaymentResponse struct {
 	Account *Entity `json:"account"`
+}
+
+type GetPaymentHistoriesResponse struct {
+	AccountId        string                  `json:"account_id"`
+	PaymentHistories []paymenthistory.Entity `json:"payment_histories"`
 }
