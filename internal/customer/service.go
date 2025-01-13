@@ -9,12 +9,34 @@ import (
 
 type Service interface {
 	CreateCustomer(req CreateCustomerRequest) (*CreateCustomerResponse, *exception.Exception)
+	UpdateCustomer(req UpdateCustomerRequest) (*UpdateCustomerResponse, *exception.Exception)
 	GetCustomerByPhoneNumber(phoneNumber string) (*GetCustomerResponse, *exception.Exception)
 	GetCustomer(userId uuid.UUID) (*GetCustomerResponse, *exception.Exception)
 }
 
 type ServiceImpl struct {
 	CustomerRepository
+}
+
+// UpdateCustomer implements Service.
+// Subtle: this method shadows the method (CustomerRepository).UpdateCustomer of ServiceImpl.CustomerRepository.
+func (s *ServiceImpl) UpdateCustomer(req UpdateCustomerRequest) (*UpdateCustomerResponse, *exception.Exception) {
+	if err := req.Validate(); err != nil {
+		return nil, err
+	}
+	log.Println("[service] update customer..")
+	cc, gerr := s.CustomerRepository.GetCustomer(req.Customer.ID)
+	if gerr != nil {
+		return nil, gerr
+	}
+	log.Print("updating customer :>> ", cc)
+	c, uerr := s.CustomerRepository.UpdateCustomer(&req.Customer)
+	if uerr != nil {
+		log.Print("error updating customer :>> ", uerr.Detail)
+		return nil, uerr
+	}
+	log.Println("updated customer :>> ", c)
+	return &UpdateCustomerResponse{Customer: c}, nil
 }
 
 // GetCustomer implements Service.

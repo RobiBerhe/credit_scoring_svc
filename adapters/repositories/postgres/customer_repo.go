@@ -41,6 +41,7 @@ func toDomainCustomer(c *ent.Customer) *dcustomer.Entity {
 			Status:     account.AccountStatus(ca.Status),
 		})
 	}
+	log.Println("customer accounts are :>> ", cacs)
 	cscore := c.Edges.CreditScore
 	if cscore == nil {
 		return &dcustomer.Entity{
@@ -104,8 +105,20 @@ func (cr *CustomerRepository) GetCustomer(userId uuid.UUID) (*dcustomer.Entity, 
 }
 
 // UpdateCustomer implements customer.CustomerRepository.
-func (c *CustomerRepository) UpdateCustomer(customer *dcustomer.Entity) (*dcustomer.Entity, error) {
-	panic("unimplemented")
+func (cr *CustomerRepository) UpdateCustomer(customer *dcustomer.Entity) (*dcustomer.Entity, *exception.Exception) {
+	c, err := cr.Client.Customer.UpdateOneID(customer.ID).
+		SetFirstName(customer.FirstName).
+		SetMiddleName(customer.MiddleName).
+		SetLastName(customer.LastName).
+		SetBirthDate(customer.BirthDate.Time).
+		SetPhoneNumber(customer.PhoneNumer).
+		Save(context.Background())
+	if err != nil {
+		return nil, exception.InternalServerError("server has encountered some issues, please try again later", err)
+	}
+	cs := toDomainCustomer(c)
+	log.Println("updated customer :>> ", cs)
+	return cs, nil
 }
 
 func NewCustomerRepository(client *ent.Client) dcustomer.CustomerRepository {

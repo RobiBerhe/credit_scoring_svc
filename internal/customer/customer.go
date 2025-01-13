@@ -40,6 +40,6 @@ type Entity struct {
 	LastName    string             `json:"last_name" validate:"required,min=3"`
 	PhoneNumer  string             `json:"phone_number" validate:"required"`
 	BirthDate   Date               `json:"birth_date" validate:"required"`
-	Accounts    []account.Entity   `json:"accounts"`
+	Accounts    []account.Entity   `json:"accounts,omitempty"`
 	CreditScore creditscore.Entity `json:"credit_score,omitempty"` // we need to decide whether we want to store the credit score in the account or in the customer
 }

@@ -25,3 +25,18 @@ func (req *CreateCustomerRequest) Validate() *exception.Exception {
 	}
 	return nil
 }
+
+type UpdateCustomerRequest struct {
+	Customer Entity `json:"customer"`
+}
+
+func (req *UpdateCustomerRequest) Validate() *exception.Exception {
+	if errMgs := validator.Validate(req.Customer); len(errMgs) > 0 {
+		return exception.ValidationError(errMgs)
+	}
+	return nil
+}
+
+type UpdateCustomerResponse struct {
+	Customer *Entity `json:"customer"`
+}

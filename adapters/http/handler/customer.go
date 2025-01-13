@@ -4,6 +4,7 @@ import (
 	"credit_svc/internal/account"
 	"credit_svc/internal/customer"
 	"credit_svc/pkg/exception"
+	"log"
 
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
@@ -57,11 +58,41 @@ func (handler *CustomerHandler) CreateCustomer(c *gin.Context) {
 }
 
 func (handler *CustomerHandler) UpdateCustomer(c *gin.Context) {
-	c.JSON(200, gin.H{"msg": "update customer"})
+	log.Println("[handler]update customer")
+	var req customer.UpdateCustomerRequest
+	id, err := uuid.Parse(c.Param("userId"))
+	if err != nil {
+		ex := exception.WithMessage("invalid customer id").WithStatus(400).WithType(exception.ErrInvalidRequest)
+		c.Error(ex)
+		return
+	}
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(400, gin.H{"error": err.Error()})
+		return
+	}
+	req.Customer.ID = id
+	res, serr := handler.CustomerService.UpdateCustomer(req)
+	if serr != nil {
+		log.Println("[handler] error updating customer", serr)
+		c.Error(serr)
+		return
+	}
+	c.JSON(200, res)
 }
 
 func (handler *CustomerHandler) GetCustomerAccounts(c *gin.Context) {
-	c.JSON(200, gin.H{"msg": "get customer accounts"})
+	id, err := uuid.Parse(c.Param("userId"))
+	if err != nil {
+		ex := exception.WithMessage("invalid customer id").WithStatus(400).WithType(exception.ErrInvalidRequest)
+		c.Error(ex)
+		return
+	}
+	res, serr := handler.CustomerService.GetCustomer(id)
+	if serr != nil {
+		c.Error(serr)
+		return
+	}
+	c.JSON(200, res)
 }
 
 func (handler *CustomerHandler) GetCustomerAccount(c *gin.Context) {
