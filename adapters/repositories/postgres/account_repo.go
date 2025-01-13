@@ -38,7 +38,7 @@ func (ar *AccountRepository) GetPaymentHistories(accountId uuid.UUID) (*daccount
 }
 
 // MakePaymentHisotry implements account.AccountRepository.
-func (ar *AccountRepository) MakePaymentHisotry(req *daccount.MakePaymentHistoryRequest) (*daccount.Entity, *exception.Exception) {
+func (ar *AccountRepository) MakePaymentHisotry(req *dpaymenthistory.MakePaymentHistoryRequest) (*daccount.Entity, *exception.Exception) {
 	acc, err := ar.Client.Account.Query().Where(account.ID(req.AccountID)).First(context.Background())
 	if err != nil {
 		if err.(*ent.NotFoundError) != nil {

@@ -1,6 +1,7 @@
 package account
 
 import (
+	paymenthistory "credit_svc/internal/payment_history"
 	"credit_svc/pkg/exception"
 
 	"github.com/google/uuid"
@@ -8,7 +9,7 @@ import (
 
 type Service interface {
 	CreateCustomerAccount(req *CreateAccountRequest) (*CreateAccountResponse, *exception.Exception)
-	MakePaymentHistory(req *MakePaymentHistoryRequest) (*MakePaymentResponse, *exception.Exception)
+	MakePaymentHistory(req *paymenthistory.MakePaymentHistoryRequest) (*MakePaymentHistoryResponse, *exception.Exception)
 	GetPaymentHistories(accountId uuid.UUID) (*GetPaymentHistoriesResponse, *exception.Exception)
 }
 
@@ -27,7 +28,7 @@ func (s *ServiceImpl) GetPaymentHistories(accountId uuid.UUID) (*GetPaymentHisto
 }
 
 // MakePaymentHistory implements Service.
-func (s *ServiceImpl) MakePaymentHistory(req *MakePaymentHistoryRequest) (*MakePaymentResponse, *exception.Exception) {
+func (s *ServiceImpl) MakePaymentHistory(req *paymenthistory.MakePaymentHistoryRequest) (*MakePaymentHistoryResponse, *exception.Exception) {
 	if err := req.Validate(); err != nil {
 		return nil, err
 	}
@@ -35,7 +36,7 @@ func (s *ServiceImpl) MakePaymentHistory(req *MakePaymentHistoryRequest) (*MakeP
 	if err != nil {
 		return nil, err
 	}
-	return &MakePaymentResponse{Account: acc}, nil
+	return &MakePaymentHistoryResponse{Account: acc}, nil
 }
 
 func (s *ServiceImpl) CreateCustomerAccount(req *CreateAccountRequest) (*CreateAccountResponse, *exception.Exception) {

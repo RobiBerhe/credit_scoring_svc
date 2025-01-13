@@ -2,6 +2,7 @@ package handler
 
 import (
 	"credit_svc/internal/account"
+	paymenthistory "credit_svc/internal/payment_history"
 	"credit_svc/pkg/exception"
 
 	"github.com/gin-gonic/gin"
@@ -13,7 +14,7 @@ type AccountHandler struct {
 }
 
 func (handler *AccountHandler) Makepayment(c *gin.Context) {
-	var req account.MakePaymentHistoryRequest
+	var req paymenthistory.MakePaymentHistoryRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
 		c.JSON(400, gin.H{"error": err.Error()})
 		return
