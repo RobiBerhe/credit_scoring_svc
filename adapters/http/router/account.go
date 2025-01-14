@@ -20,6 +20,7 @@ func Account(rg *gin.RouterGroup, client *ent.Client) *gin.RouterGroup {
 	{
 		ag.POST("/:accountId/make-payment", ah.Makepayment)
 		ag.GET("/:accountId/payment-histories", ah.GetPaymentHistories)
+		ag.PUT("/:accountId", ah.UpdateCustomerAccount)
 	}
 
 	return ag

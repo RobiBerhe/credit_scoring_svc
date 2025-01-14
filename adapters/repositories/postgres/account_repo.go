@@ -153,8 +153,15 @@ func (ar *AccountRepository) GetAccount(accountId uuid.UUID) (*daccount.Entity, 
 }
 
 // UpdateAccount implements account.AccountRepository.
-func (a *AccountRepository) UpdateAccount(account *daccount.Entity) (*daccount.Entity, *exception.Exception) {
-	panic("unimplemented")
+func (a *AccountRepository) UpdateAccount(acc *daccount.Entity) (*daccount.Entity, *exception.Exception) {
+	ac, err := a.Client.Account.UpdateOneID(acc.AccountId).
+		SetName(acc.Name).
+		SetStatus(account.Status(acc.Status)).
+		Save(context.Background())
+	if err != nil {
+		return nil, exception.InternalServerError("Error updating account", err)
+	}
+	return toDomainAccount(ac), nil
 }
 
 func NewAccountRepository(client *ent.Client, crepo customer.CustomerRepository) daccount.AccountRepository {

@@ -47,6 +47,26 @@ func (handler *AccountHandler) GetPaymentHistories(c *gin.Context) {
 	c.JSON(200, res)
 }
 
+func (h *AccountHandler) UpdateCustomerAccount(c *gin.Context) {
+	accountId, err := uuid.Parse(c.Param("accountId"))
+	if err != nil {
+		c.Error(exception.InvalidRequest("invalid account id"))
+		return
+	}
+	var req account.UpdateAccountRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(400, gin.H{"error": err.Error()})
+		return
+	}
+	req.Account.AccountId = accountId
+	res, rerr := h.AccountService.UpdateAccount(&req)
+	if rerr != nil {
+		c.Error(rerr)
+		return
+	}
+	c.JSON(200, res)
+}
+
 func NewAccountHandler(accountService account.Service) *AccountHandler {
 	return &AccountHandler{AccountService: accountService}
 }

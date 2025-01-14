@@ -52,3 +52,18 @@ type GetPaymentHistoriesResponse struct {
 	AccountId        string                  `json:"account_id"`
 	PaymentHistories []paymenthistory.Entity `json:"payment_histories"`
 }
+
+type UpdateAccountResponse struct {
+	Account *Entity `json:"account"`
+}
+
+type UpdateAccountRequest struct {
+	Account Entity `json:"account"`
+}
+
+func (req *UpdateAccountRequest) Validate() *exception.Exception {
+	if errMgs := validator.Validate(req.Account); len(errMgs) > 0 {
+		return exception.ValidationError(errMgs)
+	}
+	return nil
+}

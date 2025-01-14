@@ -12,6 +12,7 @@ type Service interface {
 	UpdateCustomer(req UpdateCustomerRequest) (*UpdateCustomerResponse, *exception.Exception)
 	GetCustomerByPhoneNumber(phoneNumber string) (*GetCustomerResponse, *exception.Exception)
 	GetCustomer(userId uuid.UUID) (*GetCustomerResponse, *exception.Exception)
+	// GetCustomerAccount(userId uuid.UUID, accId uuid.UUID) (*GetCustomerResponse, *exception.Exception)
 }
 
 type ServiceImpl struct {

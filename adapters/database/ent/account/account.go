@@ -80,14 +80,13 @@ var (
 // Status defines the type for the "status" enum field.
 type Status string
 
-// StatusPENDING is the default value of the Status enum.
-const DefaultStatus = StatusPENDING
+// StatusACTIVE is the default value of the Status enum.
+const DefaultStatus = StatusACTIVE
 
 // Status values.
 const (
-	StatusPENDING Status = "PENDING"
-	StatusACTIVE  Status = "ACTIVE"
-	StatusCLOSED  Status = "CLOSED"
+	StatusACTIVE Status = "ACTIVE"
+	StatusCLOSED Status = "CLOSED"
 )
 
 func (s Status) String() string {
@@ -97,7 +96,7 @@ func (s Status) String() string {
 // StatusValidator is a validator for the "status" field enum values. It is called by the builders before save.
 func StatusValidator(s Status) error {
 	switch s {
-	case StatusPENDING, StatusACTIVE, StatusCLOSED:
+	case StatusACTIVE, StatusCLOSED:
 		return nil
 	default:
 		return fmt.Errorf("account: invalid enum value for status field: %q", s)

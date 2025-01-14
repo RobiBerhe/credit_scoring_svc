@@ -1,6 +1,7 @@
 package customer
 
 import (
+	"credit_svc/internal/account"
 	"credit_svc/pkg/exception"
 	"credit_svc/pkg/validator"
 )
@@ -39,4 +40,9 @@ func (req *UpdateCustomerRequest) Validate() *exception.Exception {
 
 type UpdateCustomerResponse struct {
 	Customer *Entity `json:"customer"`
+}
+
+type GetCustomerAccountResponse struct {
+	Customer *Entity         `json:"customer"`
+	Account  *account.Entity `json:"account"`
 }

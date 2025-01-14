@@ -95,9 +95,22 @@ func (handler *CustomerHandler) GetCustomerAccounts(c *gin.Context) {
 	c.JSON(200, res)
 }
 
-func (handler *CustomerHandler) GetCustomerAccount(c *gin.Context) {
-	c.JSON(200, gin.H{"msg": "get customer account"})
-}
+// func (handler *CustomerHandler) GetCustomerAccount(c *gin.Context) {
+// 	userId, err := uuid.Parse(c.Param("userId"))
+// 	if err != nil {
+// 		ex := exception.WithMessage("invalid customer id").WithStatus(400).WithType(exception.ErrInvalidRequest)
+// 		c.Error(ex)
+// 		return
+// 	}
+// 	accId, err := uuid.Parse(c.Param("accountId"))
+// 	if err != nil {
+// 		ex := exception.WithMessage("invalid account id").WithStatus(400).WithType(exception.ErrInvalidRequest)
+// 		c.Error(ex)
+// 		return
+// 	}
+
+// 	c.JSON(200, gin.H{"msg": "get customer account"})
+// }
 
 func (handler *CustomerHandler) CreateCustomerAccount(c *gin.Context) {
 	customerId, err := uuid.Parse(c.Param("userId"))

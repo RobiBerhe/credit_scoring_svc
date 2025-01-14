@@ -12,7 +12,7 @@ var (
 	AccountsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUUID, Unique: true},
 		{Name: "name", Type: field.TypeString},
-		{Name: "status", Type: field.TypeEnum, Enums: []string{"PENDING", "ACTIVE", "CLOSED"}, Default: "PENDING"},
+		{Name: "status", Type: field.TypeEnum, Enums: []string{"ACTIVE", "CLOSED"}, Default: "ACTIVE"},
 		{Name: "account_customer", Type: field.TypeUUID, Nullable: true},
 		{Name: "customer_accounts", Type: field.TypeUUID, Nullable: true},
 	}
