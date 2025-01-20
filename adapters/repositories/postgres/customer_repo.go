@@ -78,7 +78,30 @@ func toDomainCustomer(c *ent.Customer) *dcustomer.Entity {
 
 // CreateCustomer implements customer.CustomerRepository.
 func (cr *CustomerRepository) CreateCustomer(customer *dcustomer.Entity) (*dcustomer.Entity, *exception.Exception) {
-	c, err := cr.Client.Customer.Create().
+	// create a transaction
+	tx, err := cr.Client.Tx(context.Background())
+	if err != nil {
+		return nil, exception.InternalServerError("server has encountered some issues, please try again later", err)
+	}
+	defer func() {
+		if err != nil {
+			if rerr := tx.Rollback(); rerr != nil {
+				log.Println("failed to rollback transaction", rerr)
+			}
+		}
+	}()
+	// c, err := cr.Client.Customer.Create().
+	// 	SetFirstName(customer.FirstName).
+	// 	SetMiddleName(customer.MiddleName).
+	// 	SetLastName(customer.LastName).
+	// 	SetBirthDate(customer.BirthDate.Time).
+	// 	SetPhoneNumber(customer.PhoneNumer).
+	// 	Save(context.Background())
+	// if err != nil {
+	// 	return nil, exception.InternalServerError("server has encountered some issues, please try again later", err)
+	// }
+	// return toDomainCustomer(c), nil
+	c, err := tx.Customer.Create().
 		SetFirstName(customer.FirstName).
 		SetMiddleName(customer.MiddleName).
 		SetLastName(customer.LastName).
@@ -86,6 +109,21 @@ func (cr *CustomerRepository) CreateCustomer(customer *dcustomer.Entity) (*dcust
 		SetPhoneNumber(customer.PhoneNumer).
 		Save(context.Background())
 	if err != nil {
+		return nil, exception.InternalServerError("server has encountered some issues, please try again later", err)
+	}
+	log.Println("got past creating customer....")
+	_, err = tx.CreditScore.Create().
+		SetCustomerID(c.ID).
+		SetPaymentHistory(0).
+		SetCreditUtilization(0).
+		SetRecentCreditInquiries(0).
+		SetLengthOfCreditHistory(0).
+		SetValue(300).Save(context.Background())
+	if err != nil {
+		log.Println("error creating credit score", err)
+		return nil, exception.InternalServerError("server has encountered some issues, please try again later", err)
+	}
+	if err := tx.Commit(); err != nil {
 		return nil, exception.InternalServerError("server has encountered some issues, please try again later", err)
 	}
 	return toDomainCustomer(c), nil

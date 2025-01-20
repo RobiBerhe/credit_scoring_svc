@@ -24,6 +24,7 @@ func NewRouter(client *ent.Client) *gin.Engine {
 	{
 		Customer(rg, client)
 		Account(rg, client)
+		CreditScore(rg, client)
 	}
 
 	return server

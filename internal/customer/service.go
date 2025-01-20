@@ -61,7 +61,7 @@ func (s *ServiceImpl) GetCustomerByPhoneNumber(phoneNumber string) (*GetCustomer
 }
 
 func (s *ServiceImpl) CreateCustomer(req CreateCustomerRequest) (*CreateCustomerResponse, *exception.Exception) {
-
+	log.Println("[service] create customer..")
 	if err := req.Validate(); err != nil {
 		return nil, err
 	}

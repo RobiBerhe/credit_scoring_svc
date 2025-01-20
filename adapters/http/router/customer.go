@@ -13,6 +13,8 @@ import (
 func Customer(rg *gin.RouterGroup, client *ent.Client) *gin.RouterGroup {
 	crepo := postgres.NewCustomerRepository(client)
 	arepo := postgres.NewAccountRepository(client, crepo)
+	// csrepo := postgres.NewCreditScoreRepository(client)
+	// cssvc := creditscore.NewService(csrepo)
 	svc := customer.NewService(crepo)
 	accountSvc := account.NewService(arepo)
 	ch := handler.NewCustomerHandler(&svc, &accountSvc)

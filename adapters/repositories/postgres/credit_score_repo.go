@@ -3,6 +3,8 @@ package postgres
 import (
 	"context"
 	"credit_svc/adapters/database/ent"
+	"credit_svc/adapters/database/ent/customer"
+	"credit_svc/adapters/database/ent/predicate"
 	creditscore "credit_svc/internal/credit_score"
 	"credit_svc/pkg/exception"
 
@@ -10,12 +12,12 @@ import (
 )
 
 type CreditScoreRepository struct {
-	db *ent.Client
+	Client *ent.Client
 }
 
 // Create implements creditscore.CreditScoreRepository.
 func (c *CreditScoreRepository) Create(entity *creditscore.Entity) (*creditscore.Entity, *exception.Exception) {
-	cs, err := c.db.CreditScore.Create().
+	cs, err := c.Client.CreditScore.Create().
 		SetCustomerID(entity.CustomerId).
 		SetPaymentHistory(0).
 		SetCreditUtilization(0).
@@ -41,7 +43,19 @@ func (c *CreditScoreRepository) DeleteByCustomerId(customerId uuid.UUID) *except
 
 // GetByCustomerId implements creditscore.CreditScoreRepository.
 func (c *CreditScoreRepository) GetByCustomerId(customerId uuid.UUID) (*creditscore.Entity, *exception.Exception) {
-	panic("unimplemented")
+	cs, err := c.Client.CreditScore.Query().WithCustomer().Where(predicate.CreditScore(customer.ID(customerId))).First(context.Background())
+	if err != nil {
+		if err.(*ent.NotFoundError) != nil {
+			return nil, exception.NotFoundError("credit score not found")
+		}
+		return nil, exception.InternalServerError("couldn't get credit score", err)
+	}
+	return &creditscore.Entity{
+		Id:         cs.ID,
+		CustomerId: cs.Edges.Customer.ID,
+		Value:      cs.Value,
+	}, nil
+
 }
 
 // Update implements creditscore.CreditScoreRepository.
@@ -51,6 +65,6 @@ func (c *CreditScoreRepository) Update(entity *creditscore.Entity) (*creditscore
 
 func NewCreditScoreRepository(db *ent.Client) creditscore.CreditScoreRepository {
 	return &CreditScoreRepository{
-		db: db,
+		Client: db,
 	}
 }
