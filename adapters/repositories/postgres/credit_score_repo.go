@@ -4,9 +4,9 @@ import (
 	"context"
 	"credit_svc/adapters/database/ent"
 	"credit_svc/adapters/database/ent/customer"
-	"credit_svc/adapters/database/ent/predicate"
 	creditscore "credit_svc/internal/credit_score"
 	"credit_svc/pkg/exception"
+	"log"
 
 	"github.com/google/uuid"
 )
@@ -42,20 +42,39 @@ func (c *CreditScoreRepository) DeleteByCustomerId(customerId uuid.UUID) *except
 }
 
 // GetByCustomerId implements creditscore.CreditScoreRepository.
-func (c *CreditScoreRepository) GetByCustomerId(customerId uuid.UUID) (*creditscore.Entity, *exception.Exception) {
-	cs, err := c.Client.CreditScore.Query().WithCustomer().Where(predicate.CreditScore(customer.ID(customerId))).First(context.Background())
+func (csr *CreditScoreRepository) GetByCustomerId(customerId uuid.UUID) (*creditscore.GetCreditScoreResponse, *exception.Exception) {
+	// cs, err := c.Client.CreditScore.Query().WithCustomer().Where(predicate.CreditScore(customer.ID(customerId))).First(context.Background())
+	// if err != nil {
+	// 	if err.(*ent.NotFoundError) != nil {
+	// 		return nil, exception.NotFoundError("credit score not found")
+	// 	}
+	// 	return nil, exception.InternalServerError("couldn't get credit score", err)
+	// }
+	// return &creditscore.Entity{
+	// 	Id:         cs.ID,
+	// 	CustomerId: cs.Edges.Customer.ID,
+	// 	Value:      cs.Value,
+	// }, nil
+	cust, err := csr.Client.Customer.Query().Where(customer.ID(customerId)).WithCreditScore().First(context.Background())
 	if err != nil {
 		if err.(*ent.NotFoundError) != nil {
 			return nil, exception.NotFoundError("credit score not found")
 		}
 		return nil, exception.InternalServerError("couldn't get credit score", err)
 	}
-	return &creditscore.Entity{
-		Id:         cs.ID,
-		CustomerId: cs.Edges.Customer.ID,
-		Value:      cs.Value,
+	log.Printf("credit score of the customer :> %v is :> %v", cust, cust.Edges.CreditScore)
+	return &creditscore.GetCreditScoreResponse{
+		CreditScore: &creditscore.Entity{
+			Id:         cust.Edges.CreditScore.ID,
+			CustomerId: cust.ID,
+			Value:      cust.Edges.CreditScore.Value,
+		},
+		Customer: &struct {
+			FullName string `json:"full_name"`
+		}{
+			FullName: cust.FirstName + " " + cust.LastName,
+		},
 	}, nil
-
 }
 
 // Update implements creditscore.CreditScoreRepository.

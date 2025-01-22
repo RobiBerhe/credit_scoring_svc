@@ -36,7 +36,7 @@ func (s *ServiceImpl) GetCreditScore(customerId uuid.UUID) (*GetCreditScoreRespo
 		return nil, err
 	}
 	log.Println("res for get credit score :> ", res)
-	return &GetCreditScoreResponse{}, nil
+	return res, nil
 }
 
 // UpdateCreditScore implements Service.
