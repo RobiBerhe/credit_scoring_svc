@@ -6,7 +6,6 @@ import (
 	"credit_svc/adapters/database/ent/customer"
 	creditscore "credit_svc/internal/credit_score"
 	"credit_svc/pkg/exception"
-	"log"
 
 	"github.com/google/uuid"
 )
@@ -62,7 +61,6 @@ func (csr *CreditScoreRepository) GetByCustomerId(customerId uuid.UUID) (*credit
 		}
 		return nil, exception.InternalServerError("couldn't get credit score", err)
 	}
-	log.Printf("credit score of the customer :> %v is :> %v", cust, cust.Edges.CreditScore)
 	return &creditscore.GetCreditScoreResponse{
 		CreditScore: &creditscore.Entity{
 			Id:         cust.Edges.CreditScore.ID,

@@ -2,7 +2,6 @@ package creditscore
 
 import (
 	"credit_svc/pkg/exception"
-	"log"
 
 	"github.com/google/uuid"
 )
@@ -35,7 +34,6 @@ func (s *ServiceImpl) GetCreditScore(customerId uuid.UUID) (*GetCreditScoreRespo
 	if err != nil {
 		return nil, err
 	}
-	log.Println("res for get credit score :> ", res)
 	return res, nil
 }
 
