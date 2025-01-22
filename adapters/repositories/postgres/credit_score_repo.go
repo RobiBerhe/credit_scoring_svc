@@ -42,18 +42,6 @@ func (c *CreditScoreRepository) DeleteByCustomerId(customerId uuid.UUID) *except
 
 // GetByCustomerId implements creditscore.CreditScoreRepository.
 func (csr *CreditScoreRepository) GetByCustomerId(customerId uuid.UUID) (*creditscore.GetCreditScoreResponse, *exception.Exception) {
-	// cs, err := c.Client.CreditScore.Query().WithCustomer().Where(predicate.CreditScore(customer.ID(customerId))).First(context.Background())
-	// if err != nil {
-	// 	if err.(*ent.NotFoundError) != nil {
-	// 		return nil, exception.NotFoundError("credit score not found")
-	// 	}
-	// 	return nil, exception.InternalServerError("couldn't get credit score", err)
-	// }
-	// return &creditscore.Entity{
-	// 	Id:         cs.ID,
-	// 	CustomerId: cs.Edges.Customer.ID,
-	// 	Value:      cs.Value,
-	// }, nil
 	cust, err := csr.Client.Customer.Query().Where(customer.ID(customerId)).WithCreditScore().First(context.Background())
 	if err != nil {
 		if err.(*ent.NotFoundError) != nil {
