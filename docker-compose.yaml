@@ -12,8 +12,6 @@ services:
       - "5565:5565"
     depends_on:
       - db
-    volumes:
-      - uploads:/app/uploads
 
   db:
     image: postgres:15
