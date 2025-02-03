@@ -19,7 +19,7 @@ services:
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: DB_P@ssw0rd
-      POSTGRES_DB: loan_db
+      POSTGRES_DB: credit_score_db
     ports:
       - "5436:5432"
     volumes:
