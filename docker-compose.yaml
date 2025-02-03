@@ -11,9 +11,9 @@ services:
     ports:
       - "5565:5565"
     depends_on:
-      - db
+      - srvc_db
 
-  db:
+  srvc_db:
     image: postgres:15
     container_name: credit_score_service_db
     environment:
