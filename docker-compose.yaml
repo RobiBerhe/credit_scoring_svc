@@ -11,7 +11,8 @@ services:
     ports:
       - "5565:5565"
     depends_on:
-      - srvc_db
+      srvc_db:
+        condition: service_healthy
 
   srvc_db:
     image: postgres:15
@@ -24,6 +25,11 @@ services:
       - "5436:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d credit_score_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
 
 volumes:
   pgdata:
