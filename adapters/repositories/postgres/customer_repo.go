@@ -17,6 +17,18 @@ type CustomerRepository struct {
 	Client *ent.Client
 }
 
+// LoanInquiry implements customer.CustomerRepository.
+func (cr *CustomerRepository) LoanInquiry(customerId uuid.UUID) (*dcustomer.InquiryResponse, *exception.Exception) {
+	linq, err := cr.Client.Inquiries.Create().SetCustomerID(customerId).Save(context.Background())
+	if err != nil {
+		return nil, exception.InternalServerError("Error creating inquiry", err)
+	}
+	log.Println("inquiry :> ", linq)
+	return &dcustomer.InquiryResponse{
+		Msg: "Inquiry created successfully",
+	}, nil
+}
+
 // GetCustomerByPhoneNumber implements customer.CustomerRepository.
 func (cr *CustomerRepository) GetCustomerByPhoneNumber(phoneNumber string) (*dcustomer.Entity, *exception.Exception) {
 	// fetch a customer by phone number and also include customer's accounts

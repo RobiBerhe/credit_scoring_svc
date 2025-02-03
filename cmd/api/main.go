@@ -3,11 +3,16 @@ package main
 import (
 	"credit_svc/adapters/database"
 	"credit_svc/adapters/http/router"
+	_ "credit_svc/docs"
 	"fmt"
 	"log"
 	"os"
 
+	_ "credit_svc/docs"
+
 	"github.com/joho/godotenv"
+	swaggerFiles "github.com/swaggo/files"
+	ginSwagger "github.com/swaggo/gin-swagger"
 )
 
 func main() {
@@ -24,6 +29,7 @@ func main() {
 	defer pgconn.Close()
 
 	server := router.NewRouter(pgconn.Client)
+	server.GET("/docs/*any", ginSwagger.WrapHandler(swaggerFiles.Handler))
 	server.Run(fmt.Sprint(":", os.Getenv("PORT")))
 
 }

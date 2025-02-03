@@ -1,0 +1,377 @@
+{
+    "swagger": "2.0",
+    "info": {
+        "contact": {}
+    },
+    "paths": {
+        "/api/credit-scores/credit-score/{customerId}": {
+            "get": {
+                "description": "Retrieves the credit score for a given customer ID.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Credit Score"
+                ],
+                "summary": "Get Customer Credit Score",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Customer ID",
+                        "name": "customerId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {}
+            }
+        },
+        "/api/customers": {
+            "post": {
+                "description": "creates a customer",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Customer"
+                ],
+                "summary": "create a customer",
+                "parameters": [
+                    {
+                        "description": "customer.CreateCustomerRequest object",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/customer.CreateCustomerRequest"
+                        }
+                    }
+                ],
+                "responses": {}
+            }
+        },
+        "/api/customers/phone/{phone}": {
+            "get": {
+                "description": "Retrieves the details of a customer by their phone number.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Customer"
+                ],
+                "summary": "Get Customer by phone number",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Phone",
+                        "name": "phone",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {}
+            }
+        },
+        "/api/customers/{userId}": {
+            "get": {
+                "description": "Retrieves the details of a customer by their user id.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Customer"
+                ],
+                "summary": "Get Customer by user id",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "userId",
+                        "name": "userId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {}
+            },
+            "put": {
+                "description": "updates a customer",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Customer"
+                ],
+                "summary": "update a customer",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "userId",
+                        "name": "userId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "customer.UpdateCustomerRequest object",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/customer.UpdateCustomerRequest"
+                        }
+                    }
+                ],
+                "responses": {}
+            }
+        },
+        "/api/customers/{userId}/accounts": {
+            "get": {
+                "description": "Retrieves the customer's accounts by their user id.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Customer"
+                ],
+                "summary": "Get Customer accounts",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "userId",
+                        "name": "userId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {}
+            },
+            "post": {
+                "description": "creates a customer account",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Customer"
+                ],
+                "summary": "create a customer account",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "userId",
+                        "name": "userId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "account.CreateAccountRequest object",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/account.CreateAccountRequest"
+                        }
+                    }
+                ],
+                "responses": {}
+            }
+        }
+    },
+    "definitions": {
+        "account.CreateAccountRequest": {
+            "type": "object",
+            "properties": {
+                "account": {
+                    "$ref": "#/definitions/account.Entity"
+                }
+            }
+        },
+        "account.Entity": {
+            "type": "object",
+            "required": [
+                "current_balance",
+                "customer_id",
+                "name",
+                "total_credit_limit"
+            ],
+            "properties": {
+                "account_id": {
+                    "type": "string"
+                },
+                "created_at": {
+                    "$ref": "#/definitions/date.Date"
+                },
+                "current_balance": {
+                    "type": "number"
+                },
+                "customer_id": {
+                    "type": "string"
+                },
+                "name": {
+                    "description": "credit account product name",
+                    "type": "string"
+                },
+                "payment_histories": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/paymenthistory.Entity"
+                    }
+                },
+                "status": {
+                    "description": "Status           AccountStatus           `json:\"status\" validate:\"required\"`",
+                    "type": "string"
+                },
+                "total_credit_limit": {
+                    "type": "number"
+                }
+            }
+        },
+        "creditscore.Entity": {
+            "type": "object",
+            "properties": {
+                "credit_utilization_weight": {
+                    "type": "number"
+                },
+                "customer_id": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "length_of_credit_history_weight": {
+                    "type": "number"
+                },
+                "payment_history_weight": {
+                    "type": "number"
+                },
+                "recent_credit_inquiries_weight": {
+                    "type": "integer"
+                },
+                "types_credit_accounts_weight": {
+                    "type": "integer"
+                },
+                "value": {
+                    "type": "integer"
+                }
+            }
+        },
+        "customer.CreateCustomerRequest": {
+            "type": "object",
+            "properties": {
+                "customer": {
+                    "$ref": "#/definitions/customer.Entity"
+                }
+            }
+        },
+        "customer.Date": {
+            "type": "object",
+            "properties": {
+                "time.Time": {
+                    "type": "string"
+                }
+            }
+        },
+        "customer.Entity": {
+            "type": "object",
+            "required": [
+                "birth_date",
+                "first_name",
+                "last_name",
+                "middle_name",
+                "phone_number"
+            ],
+            "properties": {
+                "accounts": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/account.Entity"
+                    }
+                },
+                "birth_date": {
+                    "$ref": "#/definitions/customer.Date"
+                },
+                "credit_score": {
+                    "description": "we need to decide whether we want to store the credit score in the account or in the customer",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/creditscore.Entity"
+                        }
+                    ]
+                },
+                "first_name": {
+                    "type": "string",
+                    "minLength": 3
+                },
+                "id": {
+                    "type": "string"
+                },
+                "last_name": {
+                    "type": "string",
+                    "minLength": 3
+                },
+                "middle_name": {
+                    "type": "string",
+                    "minLength": 3
+                },
+                "phone_number": {
+                    "type": "string"
+                }
+            }
+        },
+        "customer.UpdateCustomerRequest": {
+            "type": "object",
+            "properties": {
+                "customer": {
+                    "$ref": "#/definitions/customer.Entity"
+                }
+            }
+        },
+        "date.Date": {
+            "type": "object",
+            "properties": {
+                "time.Time": {
+                    "type": "string"
+                }
+            }
+        },
+        "paymenthistory.Entity": {
+            "type": "object",
+            "properties": {
+                "account_id": {
+                    "type": "string"
+                },
+                "due_date": {
+                    "type": "string"
+                },
+                "payment_date": {
+                    "type": "string"
+                },
+                "payment_history_id": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "string"
+                }
+            }
+        }
+    }
+}

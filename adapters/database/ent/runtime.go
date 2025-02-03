@@ -6,6 +6,7 @@ import (
 	"credit_svc/adapters/database/ent/account"
 	"credit_svc/adapters/database/ent/creditscore"
 	"credit_svc/adapters/database/ent/customer"
+	"credit_svc/adapters/database/ent/inquiries"
 	"credit_svc/adapters/database/ent/paymenthistory"
 	"credit_svc/adapters/database/ent/schema"
 	"time"
@@ -23,6 +24,22 @@ func init() {
 	accountDescName := accountFields[1].Descriptor()
 	// account.NameValidator is a validator for the "name" field. It is called by the builders before save.
 	account.NameValidator = accountDescName.Validators[0].(func(string) error)
+	// accountDescCurrentBalance is the schema descriptor for current_balance field.
+	accountDescCurrentBalance := accountFields[2].Descriptor()
+	// account.DefaultCurrentBalance holds the default value on creation for the current_balance field.
+	account.DefaultCurrentBalance = accountDescCurrentBalance.Default.(float32)
+	// accountDescTotalCreditLimit is the schema descriptor for total_credit_limit field.
+	accountDescTotalCreditLimit := accountFields[3].Descriptor()
+	// account.DefaultTotalCreditLimit holds the default value on creation for the total_credit_limit field.
+	account.DefaultTotalCreditLimit = accountDescTotalCreditLimit.Default.(float32)
+	// accountDescCreatedAt is the schema descriptor for created_at field.
+	accountDescCreatedAt := accountFields[5].Descriptor()
+	// account.DefaultCreatedAt holds the default value on creation for the created_at field.
+	account.DefaultCreatedAt = accountDescCreatedAt.Default.(time.Time)
+	// accountDescUpdatedAt is the schema descriptor for updated_at field.
+	accountDescUpdatedAt := accountFields[6].Descriptor()
+	// account.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	account.DefaultUpdatedAt = accountDescUpdatedAt.Default.(time.Time)
 	// accountDescID is the schema descriptor for id field.
 	accountDescID := accountFields[0].Descriptor()
 	// account.DefaultID holds the default value on creation for the id field.
@@ -87,6 +104,16 @@ func init() {
 	customerDescID := customerFields[0].Descriptor()
 	// customer.DefaultID holds the default value on creation for the id field.
 	customer.DefaultID = customerDescID.Default.(func() uuid.UUID)
+	inquiriesFields := schema.Inquiries{}.Fields()
+	_ = inquiriesFields
+	// inquiriesDescCreatedAt is the schema descriptor for created_at field.
+	inquiriesDescCreatedAt := inquiriesFields[2].Descriptor()
+	// inquiries.DefaultCreatedAt holds the default value on creation for the created_at field.
+	inquiries.DefaultCreatedAt = inquiriesDescCreatedAt.Default.(time.Time)
+	// inquiriesDescID is the schema descriptor for id field.
+	inquiriesDescID := inquiriesFields[0].Descriptor()
+	// inquiries.DefaultID holds the default value on creation for the id field.
+	inquiries.DefaultID = inquiriesDescID.Default.(func() uuid.UUID)
 	paymenthistoryFields := schema.PaymentHistory{}.Fields()
 	_ = paymenthistoryFields
 	// paymenthistoryDescID is the schema descriptor for id field.

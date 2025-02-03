@@ -14,6 +14,7 @@ import (
 	"credit_svc/adapters/database/ent/account"
 	"credit_svc/adapters/database/ent/creditscore"
 	"credit_svc/adapters/database/ent/customer"
+	"credit_svc/adapters/database/ent/inquiries"
 	"credit_svc/adapters/database/ent/paymenthistory"
 
 	"entgo.io/ent"
@@ -34,6 +35,8 @@ type Client struct {
 	CreditScore *CreditScoreClient
 	// Customer is the client for interacting with the Customer builders.
 	Customer *CustomerClient
+	// Inquiries is the client for interacting with the Inquiries builders.
+	Inquiries *InquiriesClient
 	// PaymentHistory is the client for interacting with the PaymentHistory builders.
 	PaymentHistory *PaymentHistoryClient
 }
@@ -50,6 +53,7 @@ func (c *Client) init() {
 	c.Account = NewAccountClient(c.config)
 	c.CreditScore = NewCreditScoreClient(c.config)
 	c.Customer = NewCustomerClient(c.config)
+	c.Inquiries = NewInquiriesClient(c.config)
 	c.PaymentHistory = NewPaymentHistoryClient(c.config)
 }
 
@@ -146,6 +150,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		Account:        NewAccountClient(cfg),
 		CreditScore:    NewCreditScoreClient(cfg),
 		Customer:       NewCustomerClient(cfg),
+		Inquiries:      NewInquiriesClient(cfg),
 		PaymentHistory: NewPaymentHistoryClient(cfg),
 	}, nil
 }
@@ -169,6 +174,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		Account:        NewAccountClient(cfg),
 		CreditScore:    NewCreditScoreClient(cfg),
 		Customer:       NewCustomerClient(cfg),
+		Inquiries:      NewInquiriesClient(cfg),
 		PaymentHistory: NewPaymentHistoryClient(cfg),
 	}, nil
 }
@@ -201,6 +207,7 @@ func (c *Client) Use(hooks ...Hook) {
 	c.Account.Use(hooks...)
 	c.CreditScore.Use(hooks...)
 	c.Customer.Use(hooks...)
+	c.Inquiries.Use(hooks...)
 	c.PaymentHistory.Use(hooks...)
 }
 
@@ -210,6 +217,7 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 	c.Account.Intercept(interceptors...)
 	c.CreditScore.Intercept(interceptors...)
 	c.Customer.Intercept(interceptors...)
+	c.Inquiries.Intercept(interceptors...)
 	c.PaymentHistory.Intercept(interceptors...)
 }
 
@@ -222,6 +230,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.CreditScore.mutate(ctx, m)
 	case *CustomerMutation:
 		return c.Customer.mutate(ctx, m)
+	case *InquiriesMutation:
+		return c.Inquiries.mutate(ctx, m)
 	case *PaymentHistoryMutation:
 		return c.PaymentHistory.mutate(ctx, m)
 	default:
@@ -667,6 +677,22 @@ func (c *CustomerClient) QueryAccounts(cu *Customer) *AccountQuery {
 	return query
 }
 
+// QueryInquiries queries the inquiries edge of a Customer.
+func (c *CustomerClient) QueryInquiries(cu *Customer) *InquiriesQuery {
+	query := (&InquiriesClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := cu.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(customer.Table, customer.FieldID, id),
+			sqlgraph.To(inquiries.Table, inquiries.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, customer.InquiriesTable, customer.InquiriesColumn),
+		)
+		fromV = sqlgraph.Neighbors(cu.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // QueryCreditScore queries the credit_score edge of a Customer.
 func (c *CustomerClient) QueryCreditScore(cu *Customer) *CreditScoreQuery {
 	query := (&CreditScoreClient{config: c.config}).Query()
@@ -705,6 +731,155 @@ func (c *CustomerClient) mutate(ctx context.Context, m *CustomerMutation) (Value
 		return (&CustomerDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown Customer mutation op: %q", m.Op())
+	}
+}
+
+// InquiriesClient is a client for the Inquiries schema.
+type InquiriesClient struct {
+	config
+}
+
+// NewInquiriesClient returns a client for the Inquiries from the given config.
+func NewInquiriesClient(c config) *InquiriesClient {
+	return &InquiriesClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `inquiries.Hooks(f(g(h())))`.
+func (c *InquiriesClient) Use(hooks ...Hook) {
+	c.hooks.Inquiries = append(c.hooks.Inquiries, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `inquiries.Intercept(f(g(h())))`.
+func (c *InquiriesClient) Intercept(interceptors ...Interceptor) {
+	c.inters.Inquiries = append(c.inters.Inquiries, interceptors...)
+}
+
+// Create returns a builder for creating a Inquiries entity.
+func (c *InquiriesClient) Create() *InquiriesCreate {
+	mutation := newInquiriesMutation(c.config, OpCreate)
+	return &InquiriesCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of Inquiries entities.
+func (c *InquiriesClient) CreateBulk(builders ...*InquiriesCreate) *InquiriesCreateBulk {
+	return &InquiriesCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *InquiriesClient) MapCreateBulk(slice any, setFunc func(*InquiriesCreate, int)) *InquiriesCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &InquiriesCreateBulk{err: fmt.Errorf("calling to InquiriesClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*InquiriesCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &InquiriesCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for Inquiries.
+func (c *InquiriesClient) Update() *InquiriesUpdate {
+	mutation := newInquiriesMutation(c.config, OpUpdate)
+	return &InquiriesUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *InquiriesClient) UpdateOne(i *Inquiries) *InquiriesUpdateOne {
+	mutation := newInquiriesMutation(c.config, OpUpdateOne, withInquiries(i))
+	return &InquiriesUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *InquiriesClient) UpdateOneID(id uuid.UUID) *InquiriesUpdateOne {
+	mutation := newInquiriesMutation(c.config, OpUpdateOne, withInquiriesID(id))
+	return &InquiriesUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for Inquiries.
+func (c *InquiriesClient) Delete() *InquiriesDelete {
+	mutation := newInquiriesMutation(c.config, OpDelete)
+	return &InquiriesDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *InquiriesClient) DeleteOne(i *Inquiries) *InquiriesDeleteOne {
+	return c.DeleteOneID(i.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *InquiriesClient) DeleteOneID(id uuid.UUID) *InquiriesDeleteOne {
+	builder := c.Delete().Where(inquiries.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &InquiriesDeleteOne{builder}
+}
+
+// Query returns a query builder for Inquiries.
+func (c *InquiriesClient) Query() *InquiriesQuery {
+	return &InquiriesQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeInquiries},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a Inquiries entity by its id.
+func (c *InquiriesClient) Get(ctx context.Context, id uuid.UUID) (*Inquiries, error) {
+	return c.Query().Where(inquiries.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *InquiriesClient) GetX(ctx context.Context, id uuid.UUID) *Inquiries {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryInqCustomer queries the inq_customer edge of a Inquiries.
+func (c *InquiriesClient) QueryInqCustomer(i *Inquiries) *CustomerQuery {
+	query := (&CustomerClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := i.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(inquiries.Table, inquiries.FieldID, id),
+			sqlgraph.To(customer.Table, customer.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, inquiries.InqCustomerTable, inquiries.InqCustomerColumn),
+		)
+		fromV = sqlgraph.Neighbors(i.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *InquiriesClient) Hooks() []Hook {
+	return c.hooks.Inquiries
+}
+
+// Interceptors returns the client interceptors.
+func (c *InquiriesClient) Interceptors() []Interceptor {
+	return c.inters.Inquiries
+}
+
+func (c *InquiriesClient) mutate(ctx context.Context, m *InquiriesMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&InquiriesCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&InquiriesUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&InquiriesUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&InquiriesDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown Inquiries mutation op: %q", m.Op())
 	}
 }
 
@@ -860,9 +1035,9 @@ func (c *PaymentHistoryClient) mutate(ctx context.Context, m *PaymentHistoryMuta
 // hooks and interceptors per client, for fast access.
 type (
 	hooks struct {
-		Account, CreditScore, Customer, PaymentHistory []ent.Hook
+		Account, CreditScore, Customer, Inquiries, PaymentHistory []ent.Hook
 	}
 	inters struct {
-		Account, CreditScore, Customer, PaymentHistory []ent.Interceptor
+		Account, CreditScore, Customer, Inquiries, PaymentHistory []ent.Interceptor
 	}
 )

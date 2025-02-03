@@ -4,14 +4,17 @@ import (
 	"context"
 	"credit_svc/adapters/database/ent"
 	"credit_svc/adapters/database/ent/customer"
+	daccount "credit_svc/internal/account"
 	creditscore "credit_svc/internal/credit_score"
 	"credit_svc/pkg/exception"
+	"log"
 
 	"github.com/google/uuid"
 )
 
 type CreditScoreRepository struct {
-	Client *ent.Client
+	Client      *ent.Client
+	AccountRepo daccount.AccountRepository
 }
 
 // Create implements creditscore.CreditScoreRepository.
@@ -35,6 +38,22 @@ func (c *CreditScoreRepository) Create(entity *creditscore.Entity) (*creditscore
 	}, nil
 }
 
+func (csr *CreditScoreRepository) toEntity(cs *ent.CreditScore) *creditscore.Entity {
+	if cs == nil {
+		return nil
+	}
+	return &creditscore.Entity{
+		Id: cs.ID,
+		// CustomerId: cs.Edges.Customer.ID,
+		Value:                       cs.Value,
+		PaymentHistoryWeight:        cs.PaymentHistory,
+		CreditUtilizationWeight:     cs.CreditUtilization,
+		LengthOfCreditHistoryWeight: cs.LengthOfCreditHistory,
+		TypesOfCreditAccountsWeight: cs.TypesOfCreditAccounts,
+		RecentCreditInquiriesWeight: cs.RecentCreditInquiries,
+	}
+}
+
 // DeleteByCustomerId implements creditscore.CreditScoreRepository.
 func (c *CreditScoreRepository) DeleteByCustomerId(customerId uuid.UUID) *exception.Exception {
 	panic("unimplemented")
@@ -49,27 +68,55 @@ func (csr *CreditScoreRepository) GetByCustomerId(customerId uuid.UUID) (*credit
 		}
 		return nil, exception.InternalServerError("couldn't get credit score", err)
 	}
-	return &creditscore.GetCreditScoreResponse{
-		CreditScore: &creditscore.Entity{
-			Id:         cust.Edges.CreditScore.ID,
-			CustomerId: cust.ID,
-			Value:      cust.Edges.CreditScore.Value,
-		},
-		Customer: &struct {
-			FullName string `json:"full_name"`
-		}{
-			FullName: cust.FirstName + " " + cust.LastName,
-		},
-	}, nil
+	// let's first call on update to recalculate credit scores
+	cscore := csr.toEntity(cust.Edges.CreditScore)
+	if cscore == nil {
+		return nil, exception.NotFoundError("credit score not found")
+	}
+	cscore.CustomerId = cust.ID
+	cs, uerr := csr.Update(cscore)
+	cs.CustomerId = cust.ID
+	if uerr != nil {
+		return nil, uerr
+	}
+	log.Println("credit score updated", cs)
+	// return &creditscore.GetCreditScoreResponse{
+	// 	// CreditScore: &creditscore.Entity{
+	// 	// 	Id:         cust.Edges.CreditScore.ID,
+	// 	// 	CustomerId: cust.ID,
+	// 	// 	Value:      cust.Edges.CreditScore.Value,
+	// 	// },
+	// 	CreditScore: cs,
+	// 	Customer: &struct {
+	// 		FullName string `json:"full_name"`
+	// 	}{
+	// 		FullName: cust.FirstName + " " + cust.LastName,
+	// 	},
+	// }, nil
+	return nil, nil
 }
 
+// we should probably call on update to recalculate credit scores when get credit scores get's called...
 // Update implements creditscore.CreditScoreRepository.
 func (c *CreditScoreRepository) Update(entity *creditscore.Entity) (*creditscore.Entity, *exception.Exception) {
-	panic("unimplemented")
+	log.Println("updating credit score", entity)
+	// get all active accounts.
+	log.Printf("customer id %v", entity.CustomerId)
+	accounts, err := c.AccountRepo.GetAccountsByStatus(entity.CustomerId, "ACTIVE")
+	if err != nil {
+		return nil, err
+	}
+	for _, acc := range accounts {
+		log.Println("account", acc.Name)
+	}
+	log.Println("active accounts", accounts)
+
+	return entity, nil
 }
 
-func NewCreditScoreRepository(db *ent.Client) creditscore.CreditScoreRepository {
+func NewCreditScoreRepository(db *ent.Client, accRepo daccount.AccountRepository) creditscore.CreditScoreRepository {
 	return &CreditScoreRepository{
-		Client: db,
+		Client:      db,
+		AccountRepo: accRepo,
 	}
 }

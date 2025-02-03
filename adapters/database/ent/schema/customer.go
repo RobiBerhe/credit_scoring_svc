@@ -33,6 +33,7 @@ func (Customer) Fields() []ent.Field {
 func (Customer) Edges() []ent.Edge {
 	return []ent.Edge{
 		edge.To("accounts", Account.Type),
+		edge.To("inquiries", Inquiries.Type),
 		edge.To("credit_score", CreditScore.Type).Unique(),
 	}
 }

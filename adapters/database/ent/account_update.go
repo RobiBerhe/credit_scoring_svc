@@ -10,6 +10,7 @@ import (
 	"credit_svc/adapters/database/ent/predicate"
 	"errors"
 	"fmt"
+	"time"
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
@@ -44,6 +45,48 @@ func (au *AccountUpdate) SetNillableName(s *string) *AccountUpdate {
 	return au
 }
 
+// SetCurrentBalance sets the "current_balance" field.
+func (au *AccountUpdate) SetCurrentBalance(f float32) *AccountUpdate {
+	au.mutation.ResetCurrentBalance()
+	au.mutation.SetCurrentBalance(f)
+	return au
+}
+
+// SetNillableCurrentBalance sets the "current_balance" field if the given value is not nil.
+func (au *AccountUpdate) SetNillableCurrentBalance(f *float32) *AccountUpdate {
+	if f != nil {
+		au.SetCurrentBalance(*f)
+	}
+	return au
+}
+
+// AddCurrentBalance adds f to the "current_balance" field.
+func (au *AccountUpdate) AddCurrentBalance(f float32) *AccountUpdate {
+	au.mutation.AddCurrentBalance(f)
+	return au
+}
+
+// SetTotalCreditLimit sets the "total_credit_limit" field.
+func (au *AccountUpdate) SetTotalCreditLimit(f float32) *AccountUpdate {
+	au.mutation.ResetTotalCreditLimit()
+	au.mutation.SetTotalCreditLimit(f)
+	return au
+}
+
+// SetNillableTotalCreditLimit sets the "total_credit_limit" field if the given value is not nil.
+func (au *AccountUpdate) SetNillableTotalCreditLimit(f *float32) *AccountUpdate {
+	if f != nil {
+		au.SetTotalCreditLimit(*f)
+	}
+	return au
+}
+
+// AddTotalCreditLimit adds f to the "total_credit_limit" field.
+func (au *AccountUpdate) AddTotalCreditLimit(f float32) *AccountUpdate {
+	au.mutation.AddTotalCreditLimit(f)
+	return au
+}
+
 // SetStatus sets the "status" field.
 func (au *AccountUpdate) SetStatus(a account.Status) *AccountUpdate {
 	au.mutation.SetStatus(a)
@@ -54,6 +97,34 @@ func (au *AccountUpdate) SetStatus(a account.Status) *AccountUpdate {
 func (au *AccountUpdate) SetNillableStatus(a *account.Status) *AccountUpdate {
 	if a != nil {
 		au.SetStatus(*a)
+	}
+	return au
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (au *AccountUpdate) SetCreatedAt(t time.Time) *AccountUpdate {
+	au.mutation.SetCreatedAt(t)
+	return au
+}
+
+// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
+func (au *AccountUpdate) SetNillableCreatedAt(t *time.Time) *AccountUpdate {
+	if t != nil {
+		au.SetCreatedAt(*t)
+	}
+	return au
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (au *AccountUpdate) SetUpdatedAt(t time.Time) *AccountUpdate {
+	au.mutation.SetUpdatedAt(t)
+	return au
+}
+
+// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
+func (au *AccountUpdate) SetNillableUpdatedAt(t *time.Time) *AccountUpdate {
+	if t != nil {
+		au.SetUpdatedAt(*t)
 	}
 	return au
 }
@@ -181,8 +252,26 @@ func (au *AccountUpdate) sqlSave(ctx context.Context) (n int, err error) {
 	if value, ok := au.mutation.Name(); ok {
 		_spec.SetField(account.FieldName, field.TypeString, value)
 	}
+	if value, ok := au.mutation.CurrentBalance(); ok {
+		_spec.SetField(account.FieldCurrentBalance, field.TypeFloat32, value)
+	}
+	if value, ok := au.mutation.AddedCurrentBalance(); ok {
+		_spec.AddField(account.FieldCurrentBalance, field.TypeFloat32, value)
+	}
+	if value, ok := au.mutation.TotalCreditLimit(); ok {
+		_spec.SetField(account.FieldTotalCreditLimit, field.TypeFloat32, value)
+	}
+	if value, ok := au.mutation.AddedTotalCreditLimit(); ok {
+		_spec.AddField(account.FieldTotalCreditLimit, field.TypeFloat32, value)
+	}
 	if value, ok := au.mutation.Status(); ok {
 		_spec.SetField(account.FieldStatus, field.TypeEnum, value)
+	}
+	if value, ok := au.mutation.CreatedAt(); ok {
+		_spec.SetField(account.FieldCreatedAt, field.TypeTime, value)
+	}
+	if value, ok := au.mutation.UpdatedAt(); ok {
+		_spec.SetField(account.FieldUpdatedAt, field.TypeTime, value)
 	}
 	if au.mutation.CustomerCleared() {
 		edge := &sqlgraph.EdgeSpec{
@@ -292,6 +381,48 @@ func (auo *AccountUpdateOne) SetNillableName(s *string) *AccountUpdateOne {
 	return auo
 }
 
+// SetCurrentBalance sets the "current_balance" field.
+func (auo *AccountUpdateOne) SetCurrentBalance(f float32) *AccountUpdateOne {
+	auo.mutation.ResetCurrentBalance()
+	auo.mutation.SetCurrentBalance(f)
+	return auo
+}
+
+// SetNillableCurrentBalance sets the "current_balance" field if the given value is not nil.
+func (auo *AccountUpdateOne) SetNillableCurrentBalance(f *float32) *AccountUpdateOne {
+	if f != nil {
+		auo.SetCurrentBalance(*f)
+	}
+	return auo
+}
+
+// AddCurrentBalance adds f to the "current_balance" field.
+func (auo *AccountUpdateOne) AddCurrentBalance(f float32) *AccountUpdateOne {
+	auo.mutation.AddCurrentBalance(f)
+	return auo
+}
+
+// SetTotalCreditLimit sets the "total_credit_limit" field.
+func (auo *AccountUpdateOne) SetTotalCreditLimit(f float32) *AccountUpdateOne {
+	auo.mutation.ResetTotalCreditLimit()
+	auo.mutation.SetTotalCreditLimit(f)
+	return auo
+}
+
+// SetNillableTotalCreditLimit sets the "total_credit_limit" field if the given value is not nil.
+func (auo *AccountUpdateOne) SetNillableTotalCreditLimit(f *float32) *AccountUpdateOne {
+	if f != nil {
+		auo.SetTotalCreditLimit(*f)
+	}
+	return auo
+}
+
+// AddTotalCreditLimit adds f to the "total_credit_limit" field.
+func (auo *AccountUpdateOne) AddTotalCreditLimit(f float32) *AccountUpdateOne {
+	auo.mutation.AddTotalCreditLimit(f)
+	return auo
+}
+
 // SetStatus sets the "status" field.
 func (auo *AccountUpdateOne) SetStatus(a account.Status) *AccountUpdateOne {
 	auo.mutation.SetStatus(a)
@@ -302,6 +433,34 @@ func (auo *AccountUpdateOne) SetStatus(a account.Status) *AccountUpdateOne {
 func (auo *AccountUpdateOne) SetNillableStatus(a *account.Status) *AccountUpdateOne {
 	if a != nil {
 		auo.SetStatus(*a)
+	}
+	return auo
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (auo *AccountUpdateOne) SetCreatedAt(t time.Time) *AccountUpdateOne {
+	auo.mutation.SetCreatedAt(t)
+	return auo
+}
+
+// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
+func (auo *AccountUpdateOne) SetNillableCreatedAt(t *time.Time) *AccountUpdateOne {
+	if t != nil {
+		auo.SetCreatedAt(*t)
+	}
+	return auo
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (auo *AccountUpdateOne) SetUpdatedAt(t time.Time) *AccountUpdateOne {
+	auo.mutation.SetUpdatedAt(t)
+	return auo
+}
+
+// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
+func (auo *AccountUpdateOne) SetNillableUpdatedAt(t *time.Time) *AccountUpdateOne {
+	if t != nil {
+		auo.SetUpdatedAt(*t)
 	}
 	return auo
 }
@@ -459,8 +618,26 @@ func (auo *AccountUpdateOne) sqlSave(ctx context.Context) (_node *Account, err e
 	if value, ok := auo.mutation.Name(); ok {
 		_spec.SetField(account.FieldName, field.TypeString, value)
 	}
+	if value, ok := auo.mutation.CurrentBalance(); ok {
+		_spec.SetField(account.FieldCurrentBalance, field.TypeFloat32, value)
+	}
+	if value, ok := auo.mutation.AddedCurrentBalance(); ok {
+		_spec.AddField(account.FieldCurrentBalance, field.TypeFloat32, value)
+	}
+	if value, ok := auo.mutation.TotalCreditLimit(); ok {
+		_spec.SetField(account.FieldTotalCreditLimit, field.TypeFloat32, value)
+	}
+	if value, ok := auo.mutation.AddedTotalCreditLimit(); ok {
+		_spec.AddField(account.FieldTotalCreditLimit, field.TypeFloat32, value)
+	}
 	if value, ok := auo.mutation.Status(); ok {
 		_spec.SetField(account.FieldStatus, field.TypeEnum, value)
+	}
+	if value, ok := auo.mutation.CreatedAt(); ok {
+		_spec.SetField(account.FieldCreatedAt, field.TypeTime, value)
+	}
+	if value, ok := auo.mutation.UpdatedAt(); ok {
+		_spec.SetField(account.FieldUpdatedAt, field.TypeTime, value)
 	}
 	if auo.mutation.CustomerCleared() {
 		edge := &sqlgraph.EdgeSpec{

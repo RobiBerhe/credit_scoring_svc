@@ -4,6 +4,7 @@ package account
 
 import (
 	"fmt"
+	"time"
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
@@ -17,8 +18,16 @@ const (
 	FieldID = "id"
 	// FieldName holds the string denoting the name field in the database.
 	FieldName = "name"
+	// FieldCurrentBalance holds the string denoting the current_balance field in the database.
+	FieldCurrentBalance = "current_balance"
+	// FieldTotalCreditLimit holds the string denoting the total_credit_limit field in the database.
+	FieldTotalCreditLimit = "total_credit_limit"
 	// FieldStatus holds the string denoting the status field in the database.
 	FieldStatus = "status"
+	// FieldCreatedAt holds the string denoting the created_at field in the database.
+	FieldCreatedAt = "created_at"
+	// FieldUpdatedAt holds the string denoting the updated_at field in the database.
+	FieldUpdatedAt = "updated_at"
 	// EdgeCustomer holds the string denoting the customer edge name in mutations.
 	EdgeCustomer = "customer"
 	// EdgePaymentHistories holds the string denoting the payment_histories edge name in mutations.
@@ -45,7 +54,11 @@ const (
 var Columns = []string{
 	FieldID,
 	FieldName,
+	FieldCurrentBalance,
+	FieldTotalCreditLimit,
 	FieldStatus,
+	FieldCreatedAt,
+	FieldUpdatedAt,
 }
 
 // ForeignKeys holds the SQL foreign-keys that are owned by the "accounts"
@@ -73,6 +86,14 @@ func ValidColumn(column string) bool {
 var (
 	// NameValidator is a validator for the "name" field. It is called by the builders before save.
 	NameValidator func(string) error
+	// DefaultCurrentBalance holds the default value on creation for the "current_balance" field.
+	DefaultCurrentBalance float32
+	// DefaultTotalCreditLimit holds the default value on creation for the "total_credit_limit" field.
+	DefaultTotalCreditLimit float32
+	// DefaultCreatedAt holds the default value on creation for the "created_at" field.
+	DefaultCreatedAt time.Time
+	// DefaultUpdatedAt holds the default value on creation for the "updated_at" field.
+	DefaultUpdatedAt time.Time
 	// DefaultID holds the default value on creation for the "id" field.
 	DefaultID func() uuid.UUID
 )
@@ -116,9 +137,29 @@ func ByName(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldName, opts...).ToFunc()
 }
 
+// ByCurrentBalance orders the results by the current_balance field.
+func ByCurrentBalance(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldCurrentBalance, opts...).ToFunc()
+}
+
+// ByTotalCreditLimit orders the results by the total_credit_limit field.
+func ByTotalCreditLimit(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldTotalCreditLimit, opts...).ToFunc()
+}
+
 // ByStatus orders the results by the status field.
 func ByStatus(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldStatus, opts...).ToFunc()
+}
+
+// ByCreatedAt orders the results by the created_at field.
+func ByCreatedAt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldCreatedAt, opts...).ToFunc()
+}
+
+// ByUpdatedAt orders the results by the updated_at field.
+func ByUpdatedAt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldUpdatedAt, opts...).ToFunc()
 }
 
 // ByCustomerField orders the results by customer field.

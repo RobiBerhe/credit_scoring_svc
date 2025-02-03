@@ -7,6 +7,7 @@ import (
 	"credit_svc/adapters/database/ent/account"
 	"credit_svc/adapters/database/ent/creditscore"
 	"credit_svc/adapters/database/ent/customer"
+	"credit_svc/adapters/database/ent/inquiries"
 	"errors"
 	"fmt"
 	"time"
@@ -108,6 +109,21 @@ func (cc *CustomerCreate) AddAccounts(a ...*Account) *CustomerCreate {
 		ids[i] = a[i].ID
 	}
 	return cc.AddAccountIDs(ids...)
+}
+
+// AddInquiryIDs adds the "inquiries" edge to the Inquiries entity by IDs.
+func (cc *CustomerCreate) AddInquiryIDs(ids ...uuid.UUID) *CustomerCreate {
+	cc.mutation.AddInquiryIDs(ids...)
+	return cc
+}
+
+// AddInquiries adds the "inquiries" edges to the Inquiries entity.
+func (cc *CustomerCreate) AddInquiries(i ...*Inquiries) *CustomerCreate {
+	ids := make([]uuid.UUID, len(i))
+	for j := range i {
+		ids[j] = i[j].ID
+	}
+	return cc.AddInquiryIDs(ids...)
 }
 
 // SetCreditScoreID sets the "credit_score" edge to the CreditScore entity by ID.
@@ -293,6 +309,22 @@ func (cc *CustomerCreate) createSpec() (*Customer, *sqlgraph.CreateSpec) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(account.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := cc.mutation.InquiriesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   customer.InquiriesTable,
+			Columns: []string{customer.InquiriesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(inquiries.FieldID, field.TypeUUID),
 			},
 		}
 		for _, k := range nodes {

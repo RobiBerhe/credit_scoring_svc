@@ -4,6 +4,7 @@ package account
 
 import (
 	"credit_svc/adapters/database/ent/predicate"
+	"time"
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
@@ -58,6 +59,26 @@ func IDLTE(id uuid.UUID) predicate.Account {
 // Name applies equality check predicate on the "name" field. It's identical to NameEQ.
 func Name(v string) predicate.Account {
 	return predicate.Account(sql.FieldEQ(FieldName, v))
+}
+
+// CurrentBalance applies equality check predicate on the "current_balance" field. It's identical to CurrentBalanceEQ.
+func CurrentBalance(v float32) predicate.Account {
+	return predicate.Account(sql.FieldEQ(FieldCurrentBalance, v))
+}
+
+// TotalCreditLimit applies equality check predicate on the "total_credit_limit" field. It's identical to TotalCreditLimitEQ.
+func TotalCreditLimit(v float32) predicate.Account {
+	return predicate.Account(sql.FieldEQ(FieldTotalCreditLimit, v))
+}
+
+// CreatedAt applies equality check predicate on the "created_at" field. It's identical to CreatedAtEQ.
+func CreatedAt(v time.Time) predicate.Account {
+	return predicate.Account(sql.FieldEQ(FieldCreatedAt, v))
+}
+
+// UpdatedAt applies equality check predicate on the "updated_at" field. It's identical to UpdatedAtEQ.
+func UpdatedAt(v time.Time) predicate.Account {
+	return predicate.Account(sql.FieldEQ(FieldUpdatedAt, v))
 }
 
 // NameEQ applies the EQ predicate on the "name" field.
@@ -125,6 +146,86 @@ func NameContainsFold(v string) predicate.Account {
 	return predicate.Account(sql.FieldContainsFold(FieldName, v))
 }
 
+// CurrentBalanceEQ applies the EQ predicate on the "current_balance" field.
+func CurrentBalanceEQ(v float32) predicate.Account {
+	return predicate.Account(sql.FieldEQ(FieldCurrentBalance, v))
+}
+
+// CurrentBalanceNEQ applies the NEQ predicate on the "current_balance" field.
+func CurrentBalanceNEQ(v float32) predicate.Account {
+	return predicate.Account(sql.FieldNEQ(FieldCurrentBalance, v))
+}
+
+// CurrentBalanceIn applies the In predicate on the "current_balance" field.
+func CurrentBalanceIn(vs ...float32) predicate.Account {
+	return predicate.Account(sql.FieldIn(FieldCurrentBalance, vs...))
+}
+
+// CurrentBalanceNotIn applies the NotIn predicate on the "current_balance" field.
+func CurrentBalanceNotIn(vs ...float32) predicate.Account {
+	return predicate.Account(sql.FieldNotIn(FieldCurrentBalance, vs...))
+}
+
+// CurrentBalanceGT applies the GT predicate on the "current_balance" field.
+func CurrentBalanceGT(v float32) predicate.Account {
+	return predicate.Account(sql.FieldGT(FieldCurrentBalance, v))
+}
+
+// CurrentBalanceGTE applies the GTE predicate on the "current_balance" field.
+func CurrentBalanceGTE(v float32) predicate.Account {
+	return predicate.Account(sql.FieldGTE(FieldCurrentBalance, v))
+}
+
+// CurrentBalanceLT applies the LT predicate on the "current_balance" field.
+func CurrentBalanceLT(v float32) predicate.Account {
+	return predicate.Account(sql.FieldLT(FieldCurrentBalance, v))
+}
+
+// CurrentBalanceLTE applies the LTE predicate on the "current_balance" field.
+func CurrentBalanceLTE(v float32) predicate.Account {
+	return predicate.Account(sql.FieldLTE(FieldCurrentBalance, v))
+}
+
+// TotalCreditLimitEQ applies the EQ predicate on the "total_credit_limit" field.
+func TotalCreditLimitEQ(v float32) predicate.Account {
+	return predicate.Account(sql.FieldEQ(FieldTotalCreditLimit, v))
+}
+
+// TotalCreditLimitNEQ applies the NEQ predicate on the "total_credit_limit" field.
+func TotalCreditLimitNEQ(v float32) predicate.Account {
+	return predicate.Account(sql.FieldNEQ(FieldTotalCreditLimit, v))
+}
+
+// TotalCreditLimitIn applies the In predicate on the "total_credit_limit" field.
+func TotalCreditLimitIn(vs ...float32) predicate.Account {
+	return predicate.Account(sql.FieldIn(FieldTotalCreditLimit, vs...))
+}
+
+// TotalCreditLimitNotIn applies the NotIn predicate on the "total_credit_limit" field.
+func TotalCreditLimitNotIn(vs ...float32) predicate.Account {
+	return predicate.Account(sql.FieldNotIn(FieldTotalCreditLimit, vs...))
+}
+
+// TotalCreditLimitGT applies the GT predicate on the "total_credit_limit" field.
+func TotalCreditLimitGT(v float32) predicate.Account {
+	return predicate.Account(sql.FieldGT(FieldTotalCreditLimit, v))
+}
+
+// TotalCreditLimitGTE applies the GTE predicate on the "total_credit_limit" field.
+func TotalCreditLimitGTE(v float32) predicate.Account {
+	return predicate.Account(sql.FieldGTE(FieldTotalCreditLimit, v))
+}
+
+// TotalCreditLimitLT applies the LT predicate on the "total_credit_limit" field.
+func TotalCreditLimitLT(v float32) predicate.Account {
+	return predicate.Account(sql.FieldLT(FieldTotalCreditLimit, v))
+}
+
+// TotalCreditLimitLTE applies the LTE predicate on the "total_credit_limit" field.
+func TotalCreditLimitLTE(v float32) predicate.Account {
+	return predicate.Account(sql.FieldLTE(FieldTotalCreditLimit, v))
+}
+
 // StatusEQ applies the EQ predicate on the "status" field.
 func StatusEQ(v Status) predicate.Account {
 	return predicate.Account(sql.FieldEQ(FieldStatus, v))
@@ -143,6 +244,86 @@ func StatusIn(vs ...Status) predicate.Account {
 // StatusNotIn applies the NotIn predicate on the "status" field.
 func StatusNotIn(vs ...Status) predicate.Account {
 	return predicate.Account(sql.FieldNotIn(FieldStatus, vs...))
+}
+
+// CreatedAtEQ applies the EQ predicate on the "created_at" field.
+func CreatedAtEQ(v time.Time) predicate.Account {
+	return predicate.Account(sql.FieldEQ(FieldCreatedAt, v))
+}
+
+// CreatedAtNEQ applies the NEQ predicate on the "created_at" field.
+func CreatedAtNEQ(v time.Time) predicate.Account {
+	return predicate.Account(sql.FieldNEQ(FieldCreatedAt, v))
+}
+
+// CreatedAtIn applies the In predicate on the "created_at" field.
+func CreatedAtIn(vs ...time.Time) predicate.Account {
+	return predicate.Account(sql.FieldIn(FieldCreatedAt, vs...))
+}
+
+// CreatedAtNotIn applies the NotIn predicate on the "created_at" field.
+func CreatedAtNotIn(vs ...time.Time) predicate.Account {
+	return predicate.Account(sql.FieldNotIn(FieldCreatedAt, vs...))
+}
+
+// CreatedAtGT applies the GT predicate on the "created_at" field.
+func CreatedAtGT(v time.Time) predicate.Account {
+	return predicate.Account(sql.FieldGT(FieldCreatedAt, v))
+}
+
+// CreatedAtGTE applies the GTE predicate on the "created_at" field.
+func CreatedAtGTE(v time.Time) predicate.Account {
+	return predicate.Account(sql.FieldGTE(FieldCreatedAt, v))
+}
+
+// CreatedAtLT applies the LT predicate on the "created_at" field.
+func CreatedAtLT(v time.Time) predicate.Account {
+	return predicate.Account(sql.FieldLT(FieldCreatedAt, v))
+}
+
+// CreatedAtLTE applies the LTE predicate on the "created_at" field.
+func CreatedAtLTE(v time.Time) predicate.Account {
+	return predicate.Account(sql.FieldLTE(FieldCreatedAt, v))
+}
+
+// UpdatedAtEQ applies the EQ predicate on the "updated_at" field.
+func UpdatedAtEQ(v time.Time) predicate.Account {
+	return predicate.Account(sql.FieldEQ(FieldUpdatedAt, v))
+}
+
+// UpdatedAtNEQ applies the NEQ predicate on the "updated_at" field.
+func UpdatedAtNEQ(v time.Time) predicate.Account {
+	return predicate.Account(sql.FieldNEQ(FieldUpdatedAt, v))
+}
+
+// UpdatedAtIn applies the In predicate on the "updated_at" field.
+func UpdatedAtIn(vs ...time.Time) predicate.Account {
+	return predicate.Account(sql.FieldIn(FieldUpdatedAt, vs...))
+}
+
+// UpdatedAtNotIn applies the NotIn predicate on the "updated_at" field.
+func UpdatedAtNotIn(vs ...time.Time) predicate.Account {
+	return predicate.Account(sql.FieldNotIn(FieldUpdatedAt, vs...))
+}
+
+// UpdatedAtGT applies the GT predicate on the "updated_at" field.
+func UpdatedAtGT(v time.Time) predicate.Account {
+	return predicate.Account(sql.FieldGT(FieldUpdatedAt, v))
+}
+
+// UpdatedAtGTE applies the GTE predicate on the "updated_at" field.
+func UpdatedAtGTE(v time.Time) predicate.Account {
+	return predicate.Account(sql.FieldGTE(FieldUpdatedAt, v))
+}
+
+// UpdatedAtLT applies the LT predicate on the "updated_at" field.
+func UpdatedAtLT(v time.Time) predicate.Account {
+	return predicate.Account(sql.FieldLT(FieldUpdatedAt, v))
+}
+
+// UpdatedAtLTE applies the LTE predicate on the "updated_at" field.
+func UpdatedAtLTE(v time.Time) predicate.Account {
+	return predicate.Account(sql.FieldLTE(FieldUpdatedAt, v))
 }
 
 // HasCustomer applies the HasEdge predicate on the "customer" edge.

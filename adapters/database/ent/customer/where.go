@@ -494,6 +494,29 @@ func HasAccountsWith(preds ...predicate.Account) predicate.Customer {
 	})
 }
 
+// HasInquiries applies the HasEdge predicate on the "inquiries" edge.
+func HasInquiries() predicate.Customer {
+	return predicate.Customer(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, InquiriesTable, InquiriesColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasInquiriesWith applies the HasEdge predicate on the "inquiries" edge with a given conditions (other predicates).
+func HasInquiriesWith(preds ...predicate.Inquiries) predicate.Customer {
+	return predicate.Customer(func(s *sql.Selector) {
+		step := newInquiriesStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
 // HasCreditScore applies the HasEdge predicate on the "credit_score" edge.
 func HasCreditScore() predicate.Customer {
 	return predicate.Customer(func(s *sql.Selector) {

@@ -12,11 +12,17 @@ type Service interface {
 	UpdateCustomer(req UpdateCustomerRequest) (*UpdateCustomerResponse, *exception.Exception)
 	GetCustomerByPhoneNumber(phoneNumber string) (*GetCustomerResponse, *exception.Exception)
 	GetCustomer(userId uuid.UUID) (*GetCustomerResponse, *exception.Exception)
+	LoanInquiry(customerId uuid.UUID) (*InquiryResponse, *exception.Exception)
 	// GetCustomerAccount(userId uuid.UUID, accId uuid.UUID) (*GetCustomerResponse, *exception.Exception)
 }
 
 type ServiceImpl struct {
 	CustomerRepository
+}
+
+// LoanInquiry implements Service.
+func (s *ServiceImpl) LoanInquiry(customerId uuid.UUID) (*InquiryResponse, *exception.Exception) {
+	return s.CustomerRepository.LoanInquiry(customerId)
 }
 
 // UpdateCustomer implements Service.

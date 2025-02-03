@@ -31,6 +31,8 @@ const (
 	FieldUpdatedAt = "updated_at"
 	// EdgeAccounts holds the string denoting the accounts edge name in mutations.
 	EdgeAccounts = "accounts"
+	// EdgeInquiries holds the string denoting the inquiries edge name in mutations.
+	EdgeInquiries = "inquiries"
 	// EdgeCreditScore holds the string denoting the credit_score edge name in mutations.
 	EdgeCreditScore = "credit_score"
 	// Table holds the table name of the customer in the database.
@@ -42,6 +44,13 @@ const (
 	AccountsInverseTable = "accounts"
 	// AccountsColumn is the table column denoting the accounts relation/edge.
 	AccountsColumn = "customer_accounts"
+	// InquiriesTable is the table that holds the inquiries relation/edge.
+	InquiriesTable = "inquiries"
+	// InquiriesInverseTable is the table name for the Inquiries entity.
+	// It exists in this package in order to avoid circular dependency with the "inquiries" package.
+	InquiriesInverseTable = "inquiries"
+	// InquiriesColumn is the table column denoting the inquiries relation/edge.
+	InquiriesColumn = "customer_inquiries"
 	// CreditScoreTable is the table that holds the credit_score relation/edge.
 	CreditScoreTable = "credit_scores"
 	// CreditScoreInverseTable is the table name for the CreditScore entity.
@@ -147,6 +156,20 @@ func ByAccounts(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	}
 }
 
+// ByInquiriesCount orders the results by inquiries count.
+func ByInquiriesCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newInquiriesStep(), opts...)
+	}
+}
+
+// ByInquiries orders the results by inquiries terms.
+func ByInquiries(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newInquiriesStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
 // ByCreditScoreField orders the results by credit_score field.
 func ByCreditScoreField(field string, opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -158,6 +181,13 @@ func newAccountsStep() *sqlgraph.Step {
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(AccountsInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.O2M, false, AccountsTable, AccountsColumn),
+	)
+}
+func newInquiriesStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(InquiriesInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, InquiriesTable, InquiriesColumn),
 	)
 }
 func newCreditScoreStep() *sqlgraph.Step {

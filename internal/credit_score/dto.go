@@ -52,10 +52,14 @@ func (r *UpdateCreditScoreRequest) Validate() *exception.Exception {
 	return nil
 }
 
+// type GetCreditScoreResponse struct {
+// 	Customer *struct {
+// 		FullName string `json:"full_name"`
+// 		// AccountNumber string `json:"account_number"`
+// 	}
+// 	CreditScore *Entity
+// }
+
 type GetCreditScoreResponse struct {
-	Customer *struct {
-		FullName string `json:"full_name"`
-		// AccountNumber string `json:"account_number"`
-	}
-	CreditScore *Entity
+	CreditScore int `json:"credit_score"`
 }

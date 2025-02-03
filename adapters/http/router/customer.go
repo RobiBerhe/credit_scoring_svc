@@ -29,6 +29,7 @@ func Customer(rg *gin.RouterGroup, client *ent.Client) *gin.RouterGroup {
 		// cg.GET("/:userId/accounts/:accountId", ch.GetCustomerAccount)
 		cg.POST("/:userId/accounts", ch.CreateCustomerAccount)
 		cg.PUT("/:userId/accounts/:accountId", ch.UpdateCustomerAccount)
+		cg.POST("/:userId/loan-inquiry", ch.LoanInquiry)
 	}
 
 	return cg

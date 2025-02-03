@@ -11,4 +11,5 @@ type CustomerRepository interface {
 	GetCustomer(userId uuid.UUID) (*Entity, *exception.Exception)
 	GetCustomerByPhoneNumber(phoneNumber string) (*Entity, *exception.Exception)
 	UpdateCustomer(customer *Entity) (*Entity, *exception.Exception)
+	LoanInquiry(customerId uuid.UUID) (*InquiryResponse, *exception.Exception)
 }

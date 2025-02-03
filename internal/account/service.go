@@ -50,7 +50,7 @@ func (s *ServiceImpl) MakePaymentHistory(req *paymenthistory.MakePaymentHistoryR
 	if err := req.Validate(); err != nil {
 		return nil, err
 	}
-	acc, err := s.AccountRepository.MakePaymentHisotry(req)
+	acc, err := s.AccountRepository.MakePaymentHistory(req)
 	if err != nil {
 		return nil, err
 	}
@@ -65,6 +65,7 @@ func (s *ServiceImpl) CreateCustomerAccount(req *CreateAccountRequest) (*CreateA
 	if err != nil {
 		return nil, err
 	}
+	acc.CustomerId = req.Account.CustomerId
 	return &CreateAccountResponse{Account: acc}, nil
 }
 

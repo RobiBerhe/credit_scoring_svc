@@ -7,6 +7,7 @@ import (
 	"credit_svc/adapters/database/ent/account"
 	"credit_svc/adapters/database/ent/creditscore"
 	"credit_svc/adapters/database/ent/customer"
+	"credit_svc/adapters/database/ent/inquiries"
 	"credit_svc/adapters/database/ent/paymenthistory"
 	"credit_svc/adapters/database/ent/predicate"
 	"errors"
@@ -31,6 +32,7 @@ const (
 	TypeAccount        = "Account"
 	TypeCreditScore    = "CreditScore"
 	TypeCustomer       = "Customer"
+	TypeInquiries      = "Inquiries"
 	TypePaymentHistory = "PaymentHistory"
 )
 
@@ -41,7 +43,13 @@ type AccountMutation struct {
 	typ                      string
 	id                       *uuid.UUID
 	name                     *string
+	current_balance          *float32
+	addcurrent_balance       *float32
+	total_credit_limit       *float32
+	addtotal_credit_limit    *float32
 	status                   *account.Status
+	created_at               *time.Time
+	updated_at               *time.Time
 	clearedFields            map[string]struct{}
 	customer                 *uuid.UUID
 	clearedcustomer          bool
@@ -193,6 +201,118 @@ func (m *AccountMutation) ResetName() {
 	m.name = nil
 }
 
+// SetCurrentBalance sets the "current_balance" field.
+func (m *AccountMutation) SetCurrentBalance(f float32) {
+	m.current_balance = &f
+	m.addcurrent_balance = nil
+}
+
+// CurrentBalance returns the value of the "current_balance" field in the mutation.
+func (m *AccountMutation) CurrentBalance() (r float32, exists bool) {
+	v := m.current_balance
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCurrentBalance returns the old "current_balance" field's value of the Account entity.
+// If the Account object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AccountMutation) OldCurrentBalance(ctx context.Context) (v float32, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCurrentBalance is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCurrentBalance requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCurrentBalance: %w", err)
+	}
+	return oldValue.CurrentBalance, nil
+}
+
+// AddCurrentBalance adds f to the "current_balance" field.
+func (m *AccountMutation) AddCurrentBalance(f float32) {
+	if m.addcurrent_balance != nil {
+		*m.addcurrent_balance += f
+	} else {
+		m.addcurrent_balance = &f
+	}
+}
+
+// AddedCurrentBalance returns the value that was added to the "current_balance" field in this mutation.
+func (m *AccountMutation) AddedCurrentBalance() (r float32, exists bool) {
+	v := m.addcurrent_balance
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetCurrentBalance resets all changes to the "current_balance" field.
+func (m *AccountMutation) ResetCurrentBalance() {
+	m.current_balance = nil
+	m.addcurrent_balance = nil
+}
+
+// SetTotalCreditLimit sets the "total_credit_limit" field.
+func (m *AccountMutation) SetTotalCreditLimit(f float32) {
+	m.total_credit_limit = &f
+	m.addtotal_credit_limit = nil
+}
+
+// TotalCreditLimit returns the value of the "total_credit_limit" field in the mutation.
+func (m *AccountMutation) TotalCreditLimit() (r float32, exists bool) {
+	v := m.total_credit_limit
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTotalCreditLimit returns the old "total_credit_limit" field's value of the Account entity.
+// If the Account object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AccountMutation) OldTotalCreditLimit(ctx context.Context) (v float32, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTotalCreditLimit is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTotalCreditLimit requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTotalCreditLimit: %w", err)
+	}
+	return oldValue.TotalCreditLimit, nil
+}
+
+// AddTotalCreditLimit adds f to the "total_credit_limit" field.
+func (m *AccountMutation) AddTotalCreditLimit(f float32) {
+	if m.addtotal_credit_limit != nil {
+		*m.addtotal_credit_limit += f
+	} else {
+		m.addtotal_credit_limit = &f
+	}
+}
+
+// AddedTotalCreditLimit returns the value that was added to the "total_credit_limit" field in this mutation.
+func (m *AccountMutation) AddedTotalCreditLimit() (r float32, exists bool) {
+	v := m.addtotal_credit_limit
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetTotalCreditLimit resets all changes to the "total_credit_limit" field.
+func (m *AccountMutation) ResetTotalCreditLimit() {
+	m.total_credit_limit = nil
+	m.addtotal_credit_limit = nil
+}
+
 // SetStatus sets the "status" field.
 func (m *AccountMutation) SetStatus(a account.Status) {
 	m.status = &a
@@ -227,6 +347,78 @@ func (m *AccountMutation) OldStatus(ctx context.Context) (v account.Status, err 
 // ResetStatus resets all changes to the "status" field.
 func (m *AccountMutation) ResetStatus() {
 	m.status = nil
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *AccountMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *AccountMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the Account entity.
+// If the Account object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AccountMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *AccountMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *AccountMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *AccountMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the Account entity.
+// If the Account object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AccountMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *AccountMutation) ResetUpdatedAt() {
+	m.updated_at = nil
 }
 
 // SetCustomerID sets the "customer" edge to the Customer entity by id.
@@ -356,12 +548,24 @@ func (m *AccountMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *AccountMutation) Fields() []string {
-	fields := make([]string, 0, 2)
+	fields := make([]string, 0, 6)
 	if m.name != nil {
 		fields = append(fields, account.FieldName)
 	}
+	if m.current_balance != nil {
+		fields = append(fields, account.FieldCurrentBalance)
+	}
+	if m.total_credit_limit != nil {
+		fields = append(fields, account.FieldTotalCreditLimit)
+	}
 	if m.status != nil {
 		fields = append(fields, account.FieldStatus)
+	}
+	if m.created_at != nil {
+		fields = append(fields, account.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, account.FieldUpdatedAt)
 	}
 	return fields
 }
@@ -373,8 +577,16 @@ func (m *AccountMutation) Field(name string) (ent.Value, bool) {
 	switch name {
 	case account.FieldName:
 		return m.Name()
+	case account.FieldCurrentBalance:
+		return m.CurrentBalance()
+	case account.FieldTotalCreditLimit:
+		return m.TotalCreditLimit()
 	case account.FieldStatus:
 		return m.Status()
+	case account.FieldCreatedAt:
+		return m.CreatedAt()
+	case account.FieldUpdatedAt:
+		return m.UpdatedAt()
 	}
 	return nil, false
 }
@@ -386,8 +598,16 @@ func (m *AccountMutation) OldField(ctx context.Context, name string) (ent.Value,
 	switch name {
 	case account.FieldName:
 		return m.OldName(ctx)
+	case account.FieldCurrentBalance:
+		return m.OldCurrentBalance(ctx)
+	case account.FieldTotalCreditLimit:
+		return m.OldTotalCreditLimit(ctx)
 	case account.FieldStatus:
 		return m.OldStatus(ctx)
+	case account.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case account.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
 	}
 	return nil, fmt.Errorf("unknown Account field %s", name)
 }
@@ -404,12 +624,40 @@ func (m *AccountMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetName(v)
 		return nil
+	case account.FieldCurrentBalance:
+		v, ok := value.(float32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCurrentBalance(v)
+		return nil
+	case account.FieldTotalCreditLimit:
+		v, ok := value.(float32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTotalCreditLimit(v)
+		return nil
 	case account.FieldStatus:
 		v, ok := value.(account.Status)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetStatus(v)
+		return nil
+	case account.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case account.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
 		return nil
 	}
 	return fmt.Errorf("unknown Account field %s", name)
@@ -418,13 +666,26 @@ func (m *AccountMutation) SetField(name string, value ent.Value) error {
 // AddedFields returns all numeric fields that were incremented/decremented during
 // this mutation.
 func (m *AccountMutation) AddedFields() []string {
-	return nil
+	var fields []string
+	if m.addcurrent_balance != nil {
+		fields = append(fields, account.FieldCurrentBalance)
+	}
+	if m.addtotal_credit_limit != nil {
+		fields = append(fields, account.FieldTotalCreditLimit)
+	}
+	return fields
 }
 
 // AddedField returns the numeric value that was incremented/decremented on a field
 // with the given name. The second boolean return value indicates that this field
 // was not set, or was not defined in the schema.
 func (m *AccountMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case account.FieldCurrentBalance:
+		return m.AddedCurrentBalance()
+	case account.FieldTotalCreditLimit:
+		return m.AddedTotalCreditLimit()
+	}
 	return nil, false
 }
 
@@ -433,6 +694,20 @@ func (m *AccountMutation) AddedField(name string) (ent.Value, bool) {
 // type.
 func (m *AccountMutation) AddField(name string, value ent.Value) error {
 	switch name {
+	case account.FieldCurrentBalance:
+		v, ok := value.(float32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddCurrentBalance(v)
+		return nil
+	case account.FieldTotalCreditLimit:
+		v, ok := value.(float32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddTotalCreditLimit(v)
+		return nil
 	}
 	return fmt.Errorf("unknown Account numeric field %s", name)
 }
@@ -463,8 +738,20 @@ func (m *AccountMutation) ResetField(name string) error {
 	case account.FieldName:
 		m.ResetName()
 		return nil
+	case account.FieldCurrentBalance:
+		m.ResetCurrentBalance()
+		return nil
+	case account.FieldTotalCreditLimit:
+		m.ResetTotalCreditLimit()
+		return nil
 	case account.FieldStatus:
 		m.ResetStatus()
+		return nil
+	case account.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case account.FieldUpdatedAt:
+		m.ResetUpdatedAt()
 		return nil
 	}
 	return fmt.Errorf("unknown Account field %s", name)
@@ -1459,6 +1746,9 @@ type CustomerMutation struct {
 	accounts            map[uuid.UUID]struct{}
 	removedaccounts     map[uuid.UUID]struct{}
 	clearedaccounts     bool
+	inquiries           map[uuid.UUID]struct{}
+	removedinquiries    map[uuid.UUID]struct{}
+	clearedinquiries    bool
 	credit_score        *uuid.UUID
 	clearedcredit_score bool
 	done                bool
@@ -1876,6 +2166,60 @@ func (m *CustomerMutation) ResetAccounts() {
 	m.removedaccounts = nil
 }
 
+// AddInquiryIDs adds the "inquiries" edge to the Inquiries entity by ids.
+func (m *CustomerMutation) AddInquiryIDs(ids ...uuid.UUID) {
+	if m.inquiries == nil {
+		m.inquiries = make(map[uuid.UUID]struct{})
+	}
+	for i := range ids {
+		m.inquiries[ids[i]] = struct{}{}
+	}
+}
+
+// ClearInquiries clears the "inquiries" edge to the Inquiries entity.
+func (m *CustomerMutation) ClearInquiries() {
+	m.clearedinquiries = true
+}
+
+// InquiriesCleared reports if the "inquiries" edge to the Inquiries entity was cleared.
+func (m *CustomerMutation) InquiriesCleared() bool {
+	return m.clearedinquiries
+}
+
+// RemoveInquiryIDs removes the "inquiries" edge to the Inquiries entity by IDs.
+func (m *CustomerMutation) RemoveInquiryIDs(ids ...uuid.UUID) {
+	if m.removedinquiries == nil {
+		m.removedinquiries = make(map[uuid.UUID]struct{})
+	}
+	for i := range ids {
+		delete(m.inquiries, ids[i])
+		m.removedinquiries[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedInquiries returns the removed IDs of the "inquiries" edge to the Inquiries entity.
+func (m *CustomerMutation) RemovedInquiriesIDs() (ids []uuid.UUID) {
+	for id := range m.removedinquiries {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// InquiriesIDs returns the "inquiries" edge IDs in the mutation.
+func (m *CustomerMutation) InquiriesIDs() (ids []uuid.UUID) {
+	for id := range m.inquiries {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetInquiries resets all changes to the "inquiries" edge.
+func (m *CustomerMutation) ResetInquiries() {
+	m.inquiries = nil
+	m.clearedinquiries = false
+	m.removedinquiries = nil
+}
+
 // SetCreditScoreID sets the "credit_score" edge to the CreditScore entity by id.
 func (m *CustomerMutation) SetCreditScoreID(id uuid.UUID) {
 	m.credit_score = &id
@@ -2150,9 +2494,12 @@ func (m *CustomerMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *CustomerMutation) AddedEdges() []string {
-	edges := make([]string, 0, 2)
+	edges := make([]string, 0, 3)
 	if m.accounts != nil {
 		edges = append(edges, customer.EdgeAccounts)
+	}
+	if m.inquiries != nil {
+		edges = append(edges, customer.EdgeInquiries)
 	}
 	if m.credit_score != nil {
 		edges = append(edges, customer.EdgeCreditScore)
@@ -2170,6 +2517,12 @@ func (m *CustomerMutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case customer.EdgeInquiries:
+		ids := make([]ent.Value, 0, len(m.inquiries))
+		for id := range m.inquiries {
+			ids = append(ids, id)
+		}
+		return ids
 	case customer.EdgeCreditScore:
 		if id := m.credit_score; id != nil {
 			return []ent.Value{*id}
@@ -2180,9 +2533,12 @@ func (m *CustomerMutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *CustomerMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 2)
+	edges := make([]string, 0, 3)
 	if m.removedaccounts != nil {
 		edges = append(edges, customer.EdgeAccounts)
+	}
+	if m.removedinquiries != nil {
+		edges = append(edges, customer.EdgeInquiries)
 	}
 	return edges
 }
@@ -2197,15 +2553,24 @@ func (m *CustomerMutation) RemovedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case customer.EdgeInquiries:
+		ids := make([]ent.Value, 0, len(m.removedinquiries))
+		for id := range m.removedinquiries {
+			ids = append(ids, id)
+		}
+		return ids
 	}
 	return nil
 }
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *CustomerMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 2)
+	edges := make([]string, 0, 3)
 	if m.clearedaccounts {
 		edges = append(edges, customer.EdgeAccounts)
+	}
+	if m.clearedinquiries {
+		edges = append(edges, customer.EdgeInquiries)
 	}
 	if m.clearedcredit_score {
 		edges = append(edges, customer.EdgeCreditScore)
@@ -2219,6 +2584,8 @@ func (m *CustomerMutation) EdgeCleared(name string) bool {
 	switch name {
 	case customer.EdgeAccounts:
 		return m.clearedaccounts
+	case customer.EdgeInquiries:
+		return m.clearedinquiries
 	case customer.EdgeCreditScore:
 		return m.clearedcredit_score
 	}
@@ -2243,11 +2610,467 @@ func (m *CustomerMutation) ResetEdge(name string) error {
 	case customer.EdgeAccounts:
 		m.ResetAccounts()
 		return nil
+	case customer.EdgeInquiries:
+		m.ResetInquiries()
+		return nil
 	case customer.EdgeCreditScore:
 		m.ResetCreditScore()
 		return nil
 	}
 	return fmt.Errorf("unknown Customer edge %s", name)
+}
+
+// InquiriesMutation represents an operation that mutates the Inquiries nodes in the graph.
+type InquiriesMutation struct {
+	config
+	op                  Op
+	typ                 string
+	id                  *uuid.UUID
+	customer_id         *uuid.UUID
+	created_at          *time.Time
+	clearedFields       map[string]struct{}
+	inq_customer        *uuid.UUID
+	clearedinq_customer bool
+	done                bool
+	oldValue            func(context.Context) (*Inquiries, error)
+	predicates          []predicate.Inquiries
+}
+
+var _ ent.Mutation = (*InquiriesMutation)(nil)
+
+// inquiriesOption allows management of the mutation configuration using functional options.
+type inquiriesOption func(*InquiriesMutation)
+
+// newInquiriesMutation creates new mutation for the Inquiries entity.
+func newInquiriesMutation(c config, op Op, opts ...inquiriesOption) *InquiriesMutation {
+	m := &InquiriesMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeInquiries,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withInquiriesID sets the ID field of the mutation.
+func withInquiriesID(id uuid.UUID) inquiriesOption {
+	return func(m *InquiriesMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *Inquiries
+		)
+		m.oldValue = func(ctx context.Context) (*Inquiries, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().Inquiries.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withInquiries sets the old Inquiries of the mutation.
+func withInquiries(node *Inquiries) inquiriesOption {
+	return func(m *InquiriesMutation) {
+		m.oldValue = func(context.Context) (*Inquiries, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m InquiriesMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m InquiriesMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of Inquiries entities.
+func (m *InquiriesMutation) SetID(id uuid.UUID) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *InquiriesMutation) ID() (id uuid.UUID, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *InquiriesMutation) IDs(ctx context.Context) ([]uuid.UUID, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uuid.UUID{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().Inquiries.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCustomerID sets the "customer_id" field.
+func (m *InquiriesMutation) SetCustomerID(u uuid.UUID) {
+	m.customer_id = &u
+}
+
+// CustomerID returns the value of the "customer_id" field in the mutation.
+func (m *InquiriesMutation) CustomerID() (r uuid.UUID, exists bool) {
+	v := m.customer_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCustomerID returns the old "customer_id" field's value of the Inquiries entity.
+// If the Inquiries object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InquiriesMutation) OldCustomerID(ctx context.Context) (v uuid.UUID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCustomerID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCustomerID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCustomerID: %w", err)
+	}
+	return oldValue.CustomerID, nil
+}
+
+// ResetCustomerID resets all changes to the "customer_id" field.
+func (m *InquiriesMutation) ResetCustomerID() {
+	m.customer_id = nil
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *InquiriesMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *InquiriesMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the Inquiries entity.
+// If the Inquiries object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InquiriesMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *InquiriesMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetInqCustomerID sets the "inq_customer" edge to the Customer entity by id.
+func (m *InquiriesMutation) SetInqCustomerID(id uuid.UUID) {
+	m.inq_customer = &id
+}
+
+// ClearInqCustomer clears the "inq_customer" edge to the Customer entity.
+func (m *InquiriesMutation) ClearInqCustomer() {
+	m.clearedinq_customer = true
+}
+
+// InqCustomerCleared reports if the "inq_customer" edge to the Customer entity was cleared.
+func (m *InquiriesMutation) InqCustomerCleared() bool {
+	return m.clearedinq_customer
+}
+
+// InqCustomerID returns the "inq_customer" edge ID in the mutation.
+func (m *InquiriesMutation) InqCustomerID() (id uuid.UUID, exists bool) {
+	if m.inq_customer != nil {
+		return *m.inq_customer, true
+	}
+	return
+}
+
+// InqCustomerIDs returns the "inq_customer" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// InqCustomerID instead. It exists only for internal usage by the builders.
+func (m *InquiriesMutation) InqCustomerIDs() (ids []uuid.UUID) {
+	if id := m.inq_customer; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetInqCustomer resets all changes to the "inq_customer" edge.
+func (m *InquiriesMutation) ResetInqCustomer() {
+	m.inq_customer = nil
+	m.clearedinq_customer = false
+}
+
+// Where appends a list predicates to the InquiriesMutation builder.
+func (m *InquiriesMutation) Where(ps ...predicate.Inquiries) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the InquiriesMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *InquiriesMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.Inquiries, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *InquiriesMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *InquiriesMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (Inquiries).
+func (m *InquiriesMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *InquiriesMutation) Fields() []string {
+	fields := make([]string, 0, 2)
+	if m.customer_id != nil {
+		fields = append(fields, inquiries.FieldCustomerID)
+	}
+	if m.created_at != nil {
+		fields = append(fields, inquiries.FieldCreatedAt)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *InquiriesMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case inquiries.FieldCustomerID:
+		return m.CustomerID()
+	case inquiries.FieldCreatedAt:
+		return m.CreatedAt()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *InquiriesMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case inquiries.FieldCustomerID:
+		return m.OldCustomerID(ctx)
+	case inquiries.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown Inquiries field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *InquiriesMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case inquiries.FieldCustomerID:
+		v, ok := value.(uuid.UUID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCustomerID(v)
+		return nil
+	case inquiries.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	}
+	return fmt.Errorf("unknown Inquiries field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *InquiriesMutation) AddedFields() []string {
+	return nil
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *InquiriesMutation) AddedField(name string) (ent.Value, bool) {
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *InquiriesMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	}
+	return fmt.Errorf("unknown Inquiries numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *InquiriesMutation) ClearedFields() []string {
+	return nil
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *InquiriesMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *InquiriesMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown Inquiries nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *InquiriesMutation) ResetField(name string) error {
+	switch name {
+	case inquiries.FieldCustomerID:
+		m.ResetCustomerID()
+		return nil
+	case inquiries.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown Inquiries field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *InquiriesMutation) AddedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.inq_customer != nil {
+		edges = append(edges, inquiries.EdgeInqCustomer)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *InquiriesMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case inquiries.EdgeInqCustomer:
+		if id := m.inq_customer; id != nil {
+			return []ent.Value{*id}
+		}
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *InquiriesMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 1)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *InquiriesMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *InquiriesMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.clearedinq_customer {
+		edges = append(edges, inquiries.EdgeInqCustomer)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *InquiriesMutation) EdgeCleared(name string) bool {
+	switch name {
+	case inquiries.EdgeInqCustomer:
+		return m.clearedinq_customer
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *InquiriesMutation) ClearEdge(name string) error {
+	switch name {
+	case inquiries.EdgeInqCustomer:
+		m.ClearInqCustomer()
+		return nil
+	}
+	return fmt.Errorf("unknown Inquiries unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *InquiriesMutation) ResetEdge(name string) error {
+	switch name {
+	case inquiries.EdgeInqCustomer:
+		m.ResetInqCustomer()
+		return nil
+	}
+	return fmt.Errorf("unknown Inquiries edge %s", name)
 }
 
 // PaymentHistoryMutation represents an operation that mutates the PaymentHistory nodes in the graph.

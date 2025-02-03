@@ -7,6 +7,7 @@ import (
 	"credit_svc/adapters/database/ent/account"
 	"credit_svc/adapters/database/ent/creditscore"
 	"credit_svc/adapters/database/ent/customer"
+	"credit_svc/adapters/database/ent/inquiries"
 	"credit_svc/adapters/database/ent/predicate"
 	"database/sql/driver"
 	"fmt"
@@ -27,6 +28,7 @@ type CustomerQuery struct {
 	inters          []Interceptor
 	predicates      []predicate.Customer
 	withAccounts    *AccountQuery
+	withInquiries   *InquiriesQuery
 	withCreditScore *CreditScoreQuery
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
@@ -79,6 +81,28 @@ func (cq *CustomerQuery) QueryAccounts() *AccountQuery {
 			sqlgraph.From(customer.Table, customer.FieldID, selector),
 			sqlgraph.To(account.Table, account.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, customer.AccountsTable, customer.AccountsColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(cq.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryInquiries chains the current query on the "inquiries" edge.
+func (cq *CustomerQuery) QueryInquiries() *InquiriesQuery {
+	query := (&InquiriesClient{config: cq.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := cq.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := cq.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(customer.Table, customer.FieldID, selector),
+			sqlgraph.To(inquiries.Table, inquiries.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, customer.InquiriesTable, customer.InquiriesColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(cq.driver.Dialect(), step)
 		return fromU, nil
@@ -301,6 +325,7 @@ func (cq *CustomerQuery) Clone() *CustomerQuery {
 		inters:          append([]Interceptor{}, cq.inters...),
 		predicates:      append([]predicate.Customer{}, cq.predicates...),
 		withAccounts:    cq.withAccounts.Clone(),
+		withInquiries:   cq.withInquiries.Clone(),
 		withCreditScore: cq.withCreditScore.Clone(),
 		// clone intermediate query.
 		sql:  cq.sql.Clone(),
@@ -316,6 +341,17 @@ func (cq *CustomerQuery) WithAccounts(opts ...func(*AccountQuery)) *CustomerQuer
 		opt(query)
 	}
 	cq.withAccounts = query
+	return cq
+}
+
+// WithInquiries tells the query-builder to eager-load the nodes that are connected to
+// the "inquiries" edge. The optional arguments are used to configure the query builder of the edge.
+func (cq *CustomerQuery) WithInquiries(opts ...func(*InquiriesQuery)) *CustomerQuery {
+	query := (&InquiriesClient{config: cq.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	cq.withInquiries = query
 	return cq
 }
 
@@ -408,8 +444,9 @@ func (cq *CustomerQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Cus
 	var (
 		nodes       = []*Customer{}
 		_spec       = cq.querySpec()
-		loadedTypes = [2]bool{
+		loadedTypes = [3]bool{
 			cq.withAccounts != nil,
+			cq.withInquiries != nil,
 			cq.withCreditScore != nil,
 		}
 	)
@@ -435,6 +472,13 @@ func (cq *CustomerQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Cus
 		if err := cq.loadAccounts(ctx, query, nodes,
 			func(n *Customer) { n.Edges.Accounts = []*Account{} },
 			func(n *Customer, e *Account) { n.Edges.Accounts = append(n.Edges.Accounts, e) }); err != nil {
+			return nil, err
+		}
+	}
+	if query := cq.withInquiries; query != nil {
+		if err := cq.loadInquiries(ctx, query, nodes,
+			func(n *Customer) { n.Edges.Inquiries = []*Inquiries{} },
+			func(n *Customer, e *Inquiries) { n.Edges.Inquiries = append(n.Edges.Inquiries, e) }); err != nil {
 			return nil, err
 		}
 	}
@@ -473,6 +517,37 @@ func (cq *CustomerQuery) loadAccounts(ctx context.Context, query *AccountQuery, 
 		node, ok := nodeids[*fk]
 		if !ok {
 			return fmt.Errorf(`unexpected referenced foreign-key "customer_accounts" returned %v for node %v`, *fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (cq *CustomerQuery) loadInquiries(ctx context.Context, query *InquiriesQuery, nodes []*Customer, init func(*Customer), assign func(*Customer, *Inquiries)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[uuid.UUID]*Customer)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	query.withFKs = true
+	query.Where(predicate.Inquiries(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(customer.InquiriesColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.customer_inquiries
+		if fk == nil {
+			return fmt.Errorf(`foreign-key "customer_inquiries" is nil for node %v`, n.ID)
+		}
+		node, ok := nodeids[*fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "customer_inquiries" returned %v for node %v`, *fk, n.ID)
 		}
 		assign(node, n)
 	}

@@ -9,6 +9,7 @@ import (
 	"credit_svc/adapters/database/ent/paymenthistory"
 	"errors"
 	"fmt"
+	"time"
 
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
@@ -28,6 +29,34 @@ func (ac *AccountCreate) SetName(s string) *AccountCreate {
 	return ac
 }
 
+// SetCurrentBalance sets the "current_balance" field.
+func (ac *AccountCreate) SetCurrentBalance(f float32) *AccountCreate {
+	ac.mutation.SetCurrentBalance(f)
+	return ac
+}
+
+// SetNillableCurrentBalance sets the "current_balance" field if the given value is not nil.
+func (ac *AccountCreate) SetNillableCurrentBalance(f *float32) *AccountCreate {
+	if f != nil {
+		ac.SetCurrentBalance(*f)
+	}
+	return ac
+}
+
+// SetTotalCreditLimit sets the "total_credit_limit" field.
+func (ac *AccountCreate) SetTotalCreditLimit(f float32) *AccountCreate {
+	ac.mutation.SetTotalCreditLimit(f)
+	return ac
+}
+
+// SetNillableTotalCreditLimit sets the "total_credit_limit" field if the given value is not nil.
+func (ac *AccountCreate) SetNillableTotalCreditLimit(f *float32) *AccountCreate {
+	if f != nil {
+		ac.SetTotalCreditLimit(*f)
+	}
+	return ac
+}
+
 // SetStatus sets the "status" field.
 func (ac *AccountCreate) SetStatus(a account.Status) *AccountCreate {
 	ac.mutation.SetStatus(a)
@@ -38,6 +67,34 @@ func (ac *AccountCreate) SetStatus(a account.Status) *AccountCreate {
 func (ac *AccountCreate) SetNillableStatus(a *account.Status) *AccountCreate {
 	if a != nil {
 		ac.SetStatus(*a)
+	}
+	return ac
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (ac *AccountCreate) SetCreatedAt(t time.Time) *AccountCreate {
+	ac.mutation.SetCreatedAt(t)
+	return ac
+}
+
+// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
+func (ac *AccountCreate) SetNillableCreatedAt(t *time.Time) *AccountCreate {
+	if t != nil {
+		ac.SetCreatedAt(*t)
+	}
+	return ac
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (ac *AccountCreate) SetUpdatedAt(t time.Time) *AccountCreate {
+	ac.mutation.SetUpdatedAt(t)
+	return ac
+}
+
+// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
+func (ac *AccountCreate) SetNillableUpdatedAt(t *time.Time) *AccountCreate {
+	if t != nil {
+		ac.SetUpdatedAt(*t)
 	}
 	return ac
 }
@@ -125,9 +182,25 @@ func (ac *AccountCreate) ExecX(ctx context.Context) {
 
 // defaults sets the default values of the builder before save.
 func (ac *AccountCreate) defaults() {
+	if _, ok := ac.mutation.CurrentBalance(); !ok {
+		v := account.DefaultCurrentBalance
+		ac.mutation.SetCurrentBalance(v)
+	}
+	if _, ok := ac.mutation.TotalCreditLimit(); !ok {
+		v := account.DefaultTotalCreditLimit
+		ac.mutation.SetTotalCreditLimit(v)
+	}
 	if _, ok := ac.mutation.Status(); !ok {
 		v := account.DefaultStatus
 		ac.mutation.SetStatus(v)
+	}
+	if _, ok := ac.mutation.CreatedAt(); !ok {
+		v := account.DefaultCreatedAt
+		ac.mutation.SetCreatedAt(v)
+	}
+	if _, ok := ac.mutation.UpdatedAt(); !ok {
+		v := account.DefaultUpdatedAt
+		ac.mutation.SetUpdatedAt(v)
 	}
 	if _, ok := ac.mutation.ID(); !ok {
 		v := account.DefaultID()
@@ -145,6 +218,12 @@ func (ac *AccountCreate) check() error {
 			return &ValidationError{Name: "name", err: fmt.Errorf(`ent: validator failed for field "Account.name": %w`, err)}
 		}
 	}
+	if _, ok := ac.mutation.CurrentBalance(); !ok {
+		return &ValidationError{Name: "current_balance", err: errors.New(`ent: missing required field "Account.current_balance"`)}
+	}
+	if _, ok := ac.mutation.TotalCreditLimit(); !ok {
+		return &ValidationError{Name: "total_credit_limit", err: errors.New(`ent: missing required field "Account.total_credit_limit"`)}
+	}
 	if _, ok := ac.mutation.Status(); !ok {
 		return &ValidationError{Name: "status", err: errors.New(`ent: missing required field "Account.status"`)}
 	}
@@ -152,6 +231,12 @@ func (ac *AccountCreate) check() error {
 		if err := account.StatusValidator(v); err != nil {
 			return &ValidationError{Name: "status", err: fmt.Errorf(`ent: validator failed for field "Account.status": %w`, err)}
 		}
+	}
+	if _, ok := ac.mutation.CreatedAt(); !ok {
+		return &ValidationError{Name: "created_at", err: errors.New(`ent: missing required field "Account.created_at"`)}
+	}
+	if _, ok := ac.mutation.UpdatedAt(); !ok {
+		return &ValidationError{Name: "updated_at", err: errors.New(`ent: missing required field "Account.updated_at"`)}
 	}
 	return nil
 }
@@ -192,9 +277,25 @@ func (ac *AccountCreate) createSpec() (*Account, *sqlgraph.CreateSpec) {
 		_spec.SetField(account.FieldName, field.TypeString, value)
 		_node.Name = value
 	}
+	if value, ok := ac.mutation.CurrentBalance(); ok {
+		_spec.SetField(account.FieldCurrentBalance, field.TypeFloat32, value)
+		_node.CurrentBalance = value
+	}
+	if value, ok := ac.mutation.TotalCreditLimit(); ok {
+		_spec.SetField(account.FieldTotalCreditLimit, field.TypeFloat32, value)
+		_node.TotalCreditLimit = value
+	}
 	if value, ok := ac.mutation.Status(); ok {
 		_spec.SetField(account.FieldStatus, field.TypeEnum, value)
 		_node.Status = value
+	}
+	if value, ok := ac.mutation.CreatedAt(); ok {
+		_spec.SetField(account.FieldCreatedAt, field.TypeTime, value)
+		_node.CreatedAt = value
+	}
+	if value, ok := ac.mutation.UpdatedAt(); ok {
+		_spec.SetField(account.FieldUpdatedAt, field.TypeTime, value)
+		_node.UpdatedAt = value
 	}
 	if nodes := ac.mutation.CustomerIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{

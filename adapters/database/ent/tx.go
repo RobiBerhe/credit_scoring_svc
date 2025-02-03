@@ -18,6 +18,8 @@ type Tx struct {
 	CreditScore *CreditScoreClient
 	// Customer is the client for interacting with the Customer builders.
 	Customer *CustomerClient
+	// Inquiries is the client for interacting with the Inquiries builders.
+	Inquiries *InquiriesClient
 	// PaymentHistory is the client for interacting with the PaymentHistory builders.
 	PaymentHistory *PaymentHistoryClient
 
@@ -154,6 +156,7 @@ func (tx *Tx) init() {
 	tx.Account = NewAccountClient(tx.config)
 	tx.CreditScore = NewCreditScoreClient(tx.config)
 	tx.Customer = NewCustomerClient(tx.config)
+	tx.Inquiries = NewInquiriesClient(tx.config)
 	tx.PaymentHistory = NewPaymentHistoryClient(tx.config)
 }
 

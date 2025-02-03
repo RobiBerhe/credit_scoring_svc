@@ -4,10 +4,12 @@ import (
 	"context"
 	"credit_svc/adapters/database/ent"
 	"credit_svc/adapters/database/ent/account"
+	"credit_svc/adapters/database/ent/customer"
 	"credit_svc/adapters/database/ent/paymenthistory"
 	daccount "credit_svc/internal/account"
-	"credit_svc/internal/customer"
+	dcustomer "credit_svc/internal/customer"
 	dpaymenthistory "credit_svc/internal/payment_history"
+	"credit_svc/pkg/date"
 	"credit_svc/pkg/exception"
 	"log"
 
@@ -16,7 +18,45 @@ import (
 
 type AccountRepository struct {
 	Client             *ent.Client
-	CustomerRepository customer.CustomerRepository
+	CustomerRepository dcustomer.CustomerRepository
+}
+
+// GetDistinctAccounts implements account.AccountRepository.
+func (ar *AccountRepository) GetDistinctAccounts(customerId uuid.UUID) ([]string, *exception.Exception) {
+	// we need to fetch a customers distinct accounts by their account names
+	accs, err := ar.Client.Customer.Query().Where(customer.ID(customerId)).QueryAccounts().GroupBy(account.FieldName).Strings(context.Background())
+	if err != nil {
+		return nil, exception.InternalServerError("Error getting accounts", err)
+	}
+	log.Printf("accounts: %v", accs)
+	return accs, nil
+}
+
+// GetAllAccounts implements account.AccountRepository.
+func (ar *AccountRepository) GetAllAccounts(customerId uuid.UUID) ([]daccount.Entity, *exception.Exception) {
+	accs, err := ar.Client.Customer.Query().Where(customer.ID(customerId)).QueryAccounts().All(context.Background())
+	if err != nil {
+		return nil, exception.InternalServerError("Error getting accounts", err)
+	}
+	var result []daccount.Entity
+	for _, acc := range accs {
+		result = append(result, *toDomainAccount(acc))
+	}
+	return result, nil
+}
+
+// GetAccountsByStatus implements account.AccountRepository.
+func (ar *AccountRepository) GetAccountsByStatus(customerId uuid.UUID, status string) ([]*daccount.Entity, *exception.Exception) {
+	log.Printf("getting accounts with customer id %v and status of %v", customerId, status)
+	accs, err := ar.Client.Customer.Query().Where(customer.ID(customerId)).QueryAccounts().Where(account.StatusEQ(account.Status(status))).WithPaymentHistories().All(context.Background())
+	if err != nil {
+		return nil, exception.InternalServerError("Error getting accounts", err)
+	}
+	var result []*daccount.Entity
+	for _, acc := range accs {
+		result = append(result, toDomainAccount(acc))
+	}
+	return result, nil
 }
 
 // GetPaymentHistories implements account.AccountRepository.
@@ -37,8 +77,8 @@ func (ar *AccountRepository) GetPaymentHistories(accountId uuid.UUID) (*daccount
 	return dacc, nil
 }
 
-// MakePaymentHisotry implements account.AccountRepository.
-func (ar *AccountRepository) MakePaymentHisotry(req *dpaymenthistory.MakePaymentHistoryRequest) (*daccount.Entity, *exception.Exception) {
+// MakePaymentHistory implements account.AccountRepository.
+func (ar *AccountRepository) MakePaymentHistory(req *dpaymenthistory.MakePaymentHistoryRequest) (*daccount.Entity, *exception.Exception) {
 	acc, err := ar.Client.Account.Query().Where(account.ID(req.AccountID)).First(context.Background())
 	if err != nil {
 		if err.(*ent.NotFoundError) != nil {
@@ -59,10 +99,31 @@ func (ar *AccountRepository) MakePaymentHisotry(req *dpaymenthistory.MakePayment
 }
 
 func toDomainAccount(a *ent.Account) *daccount.Entity {
+
+	// return &daccount.Entity{
+	// 	AccountId: a.ID,
+	// 	Name:      a.Name,
+	// 	Status:    daccount.AccountStatus(a.Status),
+	// }
+	if a.Edges.PaymentHistories == nil {
+		return &daccount.Entity{
+			AccountId:        a.ID,
+			Name:             a.Name,
+			CurrentBalance:   a.CurrentBalance,
+			TotalCreditLimit: a.TotalCreditLimit,
+			CreatedAt:        date.Date{Time: a.CreatedAt},
+			Status:           daccount.AccountStatus(a.Status),
+		}
+	}
+	paymentHistories := make([]dpaymenthistory.Entity, 0)
+	for _, ph := range a.Edges.PaymentHistories {
+		paymentHistories = append(paymentHistories, *toDomainPaymentHistory(ph))
+	}
 	return &daccount.Entity{
-		AccountId: a.ID,
-		Name:      a.Name,
-		Status:    daccount.AccountStatus(a.Status),
+		AccountId:        a.ID,
+		Name:             a.Name,
+		Status:           daccount.AccountStatus(a.Status),
+		PaymentHistories: paymentHistories,
 	}
 }
 
@@ -111,6 +172,8 @@ func (ar *AccountRepository) CreateAccount(account *daccount.Entity) (*daccount.
 	acc, cerr := tx.Account.Create().
 		SetName(account.Name).
 		SetCustomer(customer).
+		SetCurrentBalance(account.CurrentBalance).
+		SetTotalCreditLimit(account.TotalCreditLimit).
 		Save(context.Background())
 	if cerr != nil {
 		return nil, exception.InternalServerError("Error saving account", cerr)
@@ -164,6 +227,6 @@ func (a *AccountRepository) UpdateAccount(acc *daccount.Entity) (*daccount.Entit
 	return toDomainAccount(ac), nil
 }
 
-func NewAccountRepository(client *ent.Client, crepo customer.CustomerRepository) daccount.AccountRepository {
+func NewAccountRepository(client *ent.Client, crepo dcustomer.CustomerRepository) daccount.AccountRepository {
 	return &AccountRepository{Client: client, CustomerRepository: crepo}
 }

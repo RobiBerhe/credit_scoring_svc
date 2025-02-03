@@ -1,6 +1,8 @@
 package schema
 
 import (
+	"time"
+
 	"entgo.io/ent"
 	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
@@ -17,8 +19,12 @@ func (Account) Fields() []ent.Field {
 	return []ent.Field{
 		field.UUID("id", uuid.UUID{}).Default(uuid.New).Unique().Immutable(),
 		field.String("name").NotEmpty(),
+		field.Float32("current_balance").Default(0),
+		field.Float32("total_credit_limit").Default(0),
 		// field.Enum("status").Values("PENDING", "ACTIVE", "CLOSED").Default("PENDING"),
 		field.Enum("status").Values("ACTIVE", "CLOSED").Default("ACTIVE"),
+		field.Time("created_at").Default(time.Now()),
+		field.Time("updated_at").Default(time.Now()),
 	}
 }
 

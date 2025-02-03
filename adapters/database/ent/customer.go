@@ -43,11 +43,13 @@ type Customer struct {
 type CustomerEdges struct {
 	// Accounts holds the value of the accounts edge.
 	Accounts []*Account `json:"accounts,omitempty"`
+	// Inquiries holds the value of the inquiries edge.
+	Inquiries []*Inquiries `json:"inquiries,omitempty"`
 	// CreditScore holds the value of the credit_score edge.
 	CreditScore *CreditScore `json:"credit_score,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [2]bool
+	loadedTypes [3]bool
 }
 
 // AccountsOrErr returns the Accounts value or an error if the edge
@@ -59,12 +61,21 @@ func (e CustomerEdges) AccountsOrErr() ([]*Account, error) {
 	return nil, &NotLoadedError{edge: "accounts"}
 }
 
+// InquiriesOrErr returns the Inquiries value or an error if the edge
+// was not loaded in eager-loading.
+func (e CustomerEdges) InquiriesOrErr() ([]*Inquiries, error) {
+	if e.loadedTypes[1] {
+		return e.Inquiries, nil
+	}
+	return nil, &NotLoadedError{edge: "inquiries"}
+}
+
 // CreditScoreOrErr returns the CreditScore value or an error if the edge
 // was not loaded in eager-loading, or loaded but was not found.
 func (e CustomerEdges) CreditScoreOrErr() (*CreditScore, error) {
 	if e.CreditScore != nil {
 		return e.CreditScore, nil
-	} else if e.loadedTypes[1] {
+	} else if e.loadedTypes[2] {
 		return nil, &NotFoundError{label: creditscore.Label}
 	}
 	return nil, &NotLoadedError{edge: "credit_score"}
@@ -160,6 +171,11 @@ func (c *Customer) Value(name string) (ent.Value, error) {
 // QueryAccounts queries the "accounts" edge of the Customer entity.
 func (c *Customer) QueryAccounts() *AccountQuery {
 	return NewCustomerClient(c.config).QueryAccounts(c)
+}
+
+// QueryInquiries queries the "inquiries" edge of the Customer entity.
+func (c *Customer) QueryInquiries() *InquiriesQuery {
+	return NewCustomerClient(c.config).QueryInquiries(c)
 }
 
 // QueryCreditScore queries the "credit_score" edge of the Customer entity.

@@ -12,6 +12,14 @@ type CreditScoreHandler struct {
 	CreditScoreService creditscore.Service
 }
 
+// GetCustomerCreditScore retrieves the credit score of a specific customer.
+// @Summary Get Customer Credit Score
+// @Description Retrieves the credit score for a given customer ID.
+// @Tags Credit Score
+// @Accept  json
+// @Produce  json
+// @Param customerId path string true "Customer ID"
+// @Router /api/credit-scores/credit-score/{customerId} [get]
 func (h *CreditScoreHandler) GetCustomerCreditScore(c *gin.Context) {
 	customerIdParam := c.Param("customerId")
 	customerId, err := uuid.Parse(customerIdParam)

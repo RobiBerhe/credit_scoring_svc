@@ -15,5 +15,8 @@ type CreditScore func(*sql.Selector)
 // Customer is the predicate function for customer builders.
 type Customer func(*sql.Selector)
 
+// Inquiries is the predicate function for inquiries builders.
+type Inquiries func(*sql.Selector)
+
 // PaymentHistory is the predicate function for paymenthistory builders.
 type PaymentHistory func(*sql.Selector)

@@ -7,6 +7,7 @@ import (
 	"credit_svc/adapters/database/ent/customer"
 	"fmt"
 	"strings"
+	"time"
 
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
@@ -20,8 +21,16 @@ type Account struct {
 	ID uuid.UUID `json:"id,omitempty"`
 	// Name holds the value of the "name" field.
 	Name string `json:"name,omitempty"`
+	// CurrentBalance holds the value of the "current_balance" field.
+	CurrentBalance float32 `json:"current_balance,omitempty"`
+	// TotalCreditLimit holds the value of the "total_credit_limit" field.
+	TotalCreditLimit float32 `json:"total_credit_limit,omitempty"`
 	// Status holds the value of the "status" field.
 	Status account.Status `json:"status,omitempty"`
+	// CreatedAt holds the value of the "created_at" field.
+	CreatedAt time.Time `json:"created_at,omitempty"`
+	// UpdatedAt holds the value of the "updated_at" field.
+	UpdatedAt time.Time `json:"updated_at,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the AccountQuery when eager-loading is set.
 	Edges             AccountEdges `json:"edges"`
@@ -66,8 +75,12 @@ func (*Account) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
+		case account.FieldCurrentBalance, account.FieldTotalCreditLimit:
+			values[i] = new(sql.NullFloat64)
 		case account.FieldName, account.FieldStatus:
 			values[i] = new(sql.NullString)
+		case account.FieldCreatedAt, account.FieldUpdatedAt:
+			values[i] = new(sql.NullTime)
 		case account.FieldID:
 			values[i] = new(uuid.UUID)
 		case account.ForeignKeys[0]: // account_customer
@@ -101,11 +114,35 @@ func (a *Account) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				a.Name = value.String
 			}
+		case account.FieldCurrentBalance:
+			if value, ok := values[i].(*sql.NullFloat64); !ok {
+				return fmt.Errorf("unexpected type %T for field current_balance", values[i])
+			} else if value.Valid {
+				a.CurrentBalance = float32(value.Float64)
+			}
+		case account.FieldTotalCreditLimit:
+			if value, ok := values[i].(*sql.NullFloat64); !ok {
+				return fmt.Errorf("unexpected type %T for field total_credit_limit", values[i])
+			} else if value.Valid {
+				a.TotalCreditLimit = float32(value.Float64)
+			}
 		case account.FieldStatus:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field status", values[i])
 			} else if value.Valid {
 				a.Status = account.Status(value.String)
+			}
+		case account.FieldCreatedAt:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field created_at", values[i])
+			} else if value.Valid {
+				a.CreatedAt = value.Time
+			}
+		case account.FieldUpdatedAt:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field updated_at", values[i])
+			} else if value.Valid {
+				a.UpdatedAt = value.Time
 			}
 		case account.ForeignKeys[0]:
 			if value, ok := values[i].(*sql.NullScanner); !ok {
@@ -170,8 +207,20 @@ func (a *Account) String() string {
 	builder.WriteString("name=")
 	builder.WriteString(a.Name)
 	builder.WriteString(", ")
+	builder.WriteString("current_balance=")
+	builder.WriteString(fmt.Sprintf("%v", a.CurrentBalance))
+	builder.WriteString(", ")
+	builder.WriteString("total_credit_limit=")
+	builder.WriteString(fmt.Sprintf("%v", a.TotalCreditLimit))
+	builder.WriteString(", ")
 	builder.WriteString("status=")
 	builder.WriteString(fmt.Sprintf("%v", a.Status))
+	builder.WriteString(", ")
+	builder.WriteString("created_at=")
+	builder.WriteString(a.CreatedAt.Format(time.ANSIC))
+	builder.WriteString(", ")
+	builder.WriteString("updated_at=")
+	builder.WriteString(a.UpdatedAt.Format(time.ANSIC))
 	builder.WriteByte(')')
 	return builder.String()
 }

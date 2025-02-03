@@ -18,6 +18,10 @@ type GetCustomerResponse struct {
 	Customer *Entity `json:"customer"`
 }
 
+type InquiryResponse struct {
+	Msg string `json:"msg"`
+}
+
 func (req *CreateCustomerRequest) Validate() *exception.Exception {
 	if errMgs := validator.Validate(req.Customer); len(errMgs) > 0 {
 		// return exception.WithMessage(strings.Join(errMgs, ", ")).WithStatus(400)

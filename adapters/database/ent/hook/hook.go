@@ -44,6 +44,18 @@ func (f CustomerFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, er
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.CustomerMutation", m)
 }
 
+// The InquiriesFunc type is an adapter to allow the use of ordinary
+// function as Inquiries mutator.
+type InquiriesFunc func(context.Context, *ent.InquiriesMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f InquiriesFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.InquiriesMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.InquiriesMutation", m)
+}
+
 // The PaymentHistoryFunc type is an adapter to allow the use of ordinary
 // function as PaymentHistory mutator.
 type PaymentHistoryFunc func(context.Context, *ent.PaymentHistoryMutation) (ent.Value, error)

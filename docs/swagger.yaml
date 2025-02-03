@@ -1,0 +1,253 @@
+definitions:
+  account.CreateAccountRequest:
+    properties:
+      account:
+        $ref: '#/definitions/account.Entity'
+    type: object
+  account.Entity:
+    properties:
+      account_id:
+        type: string
+      created_at:
+        $ref: '#/definitions/date.Date'
+      current_balance:
+        type: number
+      customer_id:
+        type: string
+      name:
+        description: credit account product name
+        type: string
+      payment_histories:
+        items:
+          $ref: '#/definitions/paymenthistory.Entity'
+        type: array
+      status:
+        description: Status           AccountStatus           `json:"status" validate:"required"`
+        type: string
+      total_credit_limit:
+        type: number
+    required:
+    - current_balance
+    - customer_id
+    - name
+    - total_credit_limit
+    type: object
+  creditscore.Entity:
+    properties:
+      credit_utilization_weight:
+        type: number
+      customer_id:
+        type: string
+      id:
+        type: string
+      length_of_credit_history_weight:
+        type: number
+      payment_history_weight:
+        type: number
+      recent_credit_inquiries_weight:
+        type: integer
+      types_credit_accounts_weight:
+        type: integer
+      value:
+        type: integer
+    type: object
+  customer.CreateCustomerRequest:
+    properties:
+      customer:
+        $ref: '#/definitions/customer.Entity'
+    type: object
+  customer.Date:
+    properties:
+      time.Time:
+        type: string
+    type: object
+  customer.Entity:
+    properties:
+      accounts:
+        items:
+          $ref: '#/definitions/account.Entity'
+        type: array
+      birth_date:
+        $ref: '#/definitions/customer.Date'
+      credit_score:
+        allOf:
+        - $ref: '#/definitions/creditscore.Entity'
+        description: we need to decide whether we want to store the credit score in
+          the account or in the customer
+      first_name:
+        minLength: 3
+        type: string
+      id:
+        type: string
+      last_name:
+        minLength: 3
+        type: string
+      middle_name:
+        minLength: 3
+        type: string
+      phone_number:
+        type: string
+    required:
+    - birth_date
+    - first_name
+    - last_name
+    - middle_name
+    - phone_number
+    type: object
+  customer.UpdateCustomerRequest:
+    properties:
+      customer:
+        $ref: '#/definitions/customer.Entity'
+    type: object
+  date.Date:
+    properties:
+      time.Time:
+        type: string
+    type: object
+  paymenthistory.Entity:
+    properties:
+      account_id:
+        type: string
+      due_date:
+        type: string
+      payment_date:
+        type: string
+      payment_history_id:
+        type: string
+      status:
+        type: string
+    type: object
+info:
+  contact: {}
+paths:
+  /api/credit-scores/credit-score/{customerId}:
+    get:
+      consumes:
+      - application/json
+      description: Retrieves the credit score for a given customer ID.
+      parameters:
+      - description: Customer ID
+        in: path
+        name: customerId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses: {}
+      summary: Get Customer Credit Score
+      tags:
+      - Credit Score
+  /api/customers:
+    post:
+      consumes:
+      - application/json
+      description: creates a customer
+      parameters:
+      - description: customer.CreateCustomerRequest object
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/customer.CreateCustomerRequest'
+      produces:
+      - application/json
+      responses: {}
+      summary: create a customer
+      tags:
+      - Customer
+  /api/customers/{userId}:
+    get:
+      consumes:
+      - application/json
+      description: Retrieves the details of a customer by their user id.
+      parameters:
+      - description: userId
+        in: path
+        name: userId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses: {}
+      summary: Get Customer by user id
+      tags:
+      - Customer
+    put:
+      consumes:
+      - application/json
+      description: updates a customer
+      parameters:
+      - description: userId
+        in: path
+        name: userId
+        required: true
+        type: string
+      - description: customer.UpdateCustomerRequest object
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/customer.UpdateCustomerRequest'
+      produces:
+      - application/json
+      responses: {}
+      summary: update a customer
+      tags:
+      - Customer
+  /api/customers/{userId}/accounts:
+    get:
+      consumes:
+      - application/json
+      description: Retrieves the customer's accounts by their user id.
+      parameters:
+      - description: userId
+        in: path
+        name: userId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses: {}
+      summary: Get Customer accounts
+      tags:
+      - Customer
+    post:
+      consumes:
+      - application/json
+      description: creates a customer account
+      parameters:
+      - description: userId
+        in: path
+        name: userId
+        required: true
+        type: string
+      - description: account.CreateAccountRequest object
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/account.CreateAccountRequest'
+      produces:
+      - application/json
+      responses: {}
+      summary: create a customer account
+      tags:
+      - Customer
+  /api/customers/phone/{phone}:
+    get:
+      consumes:
+      - application/json
+      description: Retrieves the details of a customer by their phone number.
+      parameters:
+      - description: Phone
+        in: path
+        name: phone
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses: {}
+      summary: Get Customer by phone number
+      tags:
+      - Customer
+swagger: "2.0"

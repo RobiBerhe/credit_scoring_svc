@@ -12,7 +12,11 @@ var (
 	AccountsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUUID, Unique: true},
 		{Name: "name", Type: field.TypeString},
+		{Name: "current_balance", Type: field.TypeFloat32, Default: 0},
+		{Name: "total_credit_limit", Type: field.TypeFloat32, Default: 0},
 		{Name: "status", Type: field.TypeEnum, Enums: []string{"ACTIVE", "CLOSED"}, Default: "ACTIVE"},
+		{Name: "created_at", Type: field.TypeTime},
+		{Name: "updated_at", Type: field.TypeTime},
 		{Name: "account_customer", Type: field.TypeUUID, Nullable: true},
 		{Name: "customer_accounts", Type: field.TypeUUID, Nullable: true},
 	}
@@ -24,13 +28,13 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "accounts_customers_customer",
-				Columns:    []*schema.Column{AccountsColumns[3]},
+				Columns:    []*schema.Column{AccountsColumns[7]},
 				RefColumns: []*schema.Column{CustomersColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "accounts_customers_accounts",
-				Columns:    []*schema.Column{AccountsColumns[4]},
+				Columns:    []*schema.Column{AccountsColumns[8]},
 				RefColumns: []*schema.Column{CustomersColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
@@ -78,6 +82,34 @@ var (
 		Columns:    CustomersColumns,
 		PrimaryKey: []*schema.Column{CustomersColumns[0]},
 	}
+	// InquiriesColumns holds the columns for the "inquiries" table.
+	InquiriesColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID, Unique: true},
+		{Name: "customer_id", Type: field.TypeUUID},
+		{Name: "created_at", Type: field.TypeTime},
+		{Name: "customer_inquiries", Type: field.TypeUUID, Nullable: true},
+		{Name: "inquiries_inq_customer", Type: field.TypeUUID, Nullable: true},
+	}
+	// InquiriesTable holds the schema information for the "inquiries" table.
+	InquiriesTable = &schema.Table{
+		Name:       "inquiries",
+		Columns:    InquiriesColumns,
+		PrimaryKey: []*schema.Column{InquiriesColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "inquiries_customers_inquiries",
+				Columns:    []*schema.Column{InquiriesColumns[3]},
+				RefColumns: []*schema.Column{CustomersColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "inquiries_customers_inq_customer",
+				Columns:    []*schema.Column{InquiriesColumns[4]},
+				RefColumns: []*schema.Column{CustomersColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+		},
+	}
 	// PaymentHistoriesColumns holds the columns for the "payment_histories" table.
 	PaymentHistoriesColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUUID, Unique: true},
@@ -105,6 +137,7 @@ var (
 		AccountsTable,
 		CreditScoresTable,
 		CustomersTable,
+		InquiriesTable,
 		PaymentHistoriesTable,
 	}
 )
@@ -113,5 +146,7 @@ func init() {
 	AccountsTable.ForeignKeys[0].RefTable = CustomersTable
 	AccountsTable.ForeignKeys[1].RefTable = CustomersTable
 	CreditScoresTable.ForeignKeys[0].RefTable = CustomersTable
+	InquiriesTable.ForeignKeys[0].RefTable = CustomersTable
+	InquiriesTable.ForeignKeys[1].RefTable = CustomersTable
 	PaymentHistoriesTable.ForeignKeys[0].RefTable = AccountsTable
 }

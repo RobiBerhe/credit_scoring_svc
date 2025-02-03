@@ -7,6 +7,7 @@ import (
 	"credit_svc/adapters/database/ent/account"
 	"credit_svc/adapters/database/ent/creditscore"
 	"credit_svc/adapters/database/ent/customer"
+	"credit_svc/adapters/database/ent/inquiries"
 	"credit_svc/adapters/database/ent/predicate"
 	"errors"
 	"fmt"
@@ -144,6 +145,21 @@ func (cu *CustomerUpdate) AddAccounts(a ...*Account) *CustomerUpdate {
 	return cu.AddAccountIDs(ids...)
 }
 
+// AddInquiryIDs adds the "inquiries" edge to the Inquiries entity by IDs.
+func (cu *CustomerUpdate) AddInquiryIDs(ids ...uuid.UUID) *CustomerUpdate {
+	cu.mutation.AddInquiryIDs(ids...)
+	return cu
+}
+
+// AddInquiries adds the "inquiries" edges to the Inquiries entity.
+func (cu *CustomerUpdate) AddInquiries(i ...*Inquiries) *CustomerUpdate {
+	ids := make([]uuid.UUID, len(i))
+	for j := range i {
+		ids[j] = i[j].ID
+	}
+	return cu.AddInquiryIDs(ids...)
+}
+
 // SetCreditScoreID sets the "credit_score" edge to the CreditScore entity by ID.
 func (cu *CustomerUpdate) SetCreditScoreID(id uuid.UUID) *CustomerUpdate {
 	cu.mutation.SetCreditScoreID(id)
@@ -187,6 +203,27 @@ func (cu *CustomerUpdate) RemoveAccounts(a ...*Account) *CustomerUpdate {
 		ids[i] = a[i].ID
 	}
 	return cu.RemoveAccountIDs(ids...)
+}
+
+// ClearInquiries clears all "inquiries" edges to the Inquiries entity.
+func (cu *CustomerUpdate) ClearInquiries() *CustomerUpdate {
+	cu.mutation.ClearInquiries()
+	return cu
+}
+
+// RemoveInquiryIDs removes the "inquiries" edge to Inquiries entities by IDs.
+func (cu *CustomerUpdate) RemoveInquiryIDs(ids ...uuid.UUID) *CustomerUpdate {
+	cu.mutation.RemoveInquiryIDs(ids...)
+	return cu
+}
+
+// RemoveInquiries removes "inquiries" edges to Inquiries entities.
+func (cu *CustomerUpdate) RemoveInquiries(i ...*Inquiries) *CustomerUpdate {
+	ids := make([]uuid.UUID, len(i))
+	for j := range i {
+		ids[j] = i[j].ID
+	}
+	return cu.RemoveInquiryIDs(ids...)
 }
 
 // ClearCreditScore clears the "credit_score" edge to the CreditScore entity.
@@ -318,6 +355,51 @@ func (cu *CustomerUpdate) sqlSave(ctx context.Context) (n int, err error) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(account.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if cu.mutation.InquiriesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   customer.InquiriesTable,
+			Columns: []string{customer.InquiriesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(inquiries.FieldID, field.TypeUUID),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := cu.mutation.RemovedInquiriesIDs(); len(nodes) > 0 && !cu.mutation.InquiriesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   customer.InquiriesTable,
+			Columns: []string{customer.InquiriesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(inquiries.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := cu.mutation.InquiriesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   customer.InquiriesTable,
+			Columns: []string{customer.InquiriesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(inquiries.FieldID, field.TypeUUID),
 			},
 		}
 		for _, k := range nodes {
@@ -487,6 +569,21 @@ func (cuo *CustomerUpdateOne) AddAccounts(a ...*Account) *CustomerUpdateOne {
 	return cuo.AddAccountIDs(ids...)
 }
 
+// AddInquiryIDs adds the "inquiries" edge to the Inquiries entity by IDs.
+func (cuo *CustomerUpdateOne) AddInquiryIDs(ids ...uuid.UUID) *CustomerUpdateOne {
+	cuo.mutation.AddInquiryIDs(ids...)
+	return cuo
+}
+
+// AddInquiries adds the "inquiries" edges to the Inquiries entity.
+func (cuo *CustomerUpdateOne) AddInquiries(i ...*Inquiries) *CustomerUpdateOne {
+	ids := make([]uuid.UUID, len(i))
+	for j := range i {
+		ids[j] = i[j].ID
+	}
+	return cuo.AddInquiryIDs(ids...)
+}
+
 // SetCreditScoreID sets the "credit_score" edge to the CreditScore entity by ID.
 func (cuo *CustomerUpdateOne) SetCreditScoreID(id uuid.UUID) *CustomerUpdateOne {
 	cuo.mutation.SetCreditScoreID(id)
@@ -530,6 +627,27 @@ func (cuo *CustomerUpdateOne) RemoveAccounts(a ...*Account) *CustomerUpdateOne {
 		ids[i] = a[i].ID
 	}
 	return cuo.RemoveAccountIDs(ids...)
+}
+
+// ClearInquiries clears all "inquiries" edges to the Inquiries entity.
+func (cuo *CustomerUpdateOne) ClearInquiries() *CustomerUpdateOne {
+	cuo.mutation.ClearInquiries()
+	return cuo
+}
+
+// RemoveInquiryIDs removes the "inquiries" edge to Inquiries entities by IDs.
+func (cuo *CustomerUpdateOne) RemoveInquiryIDs(ids ...uuid.UUID) *CustomerUpdateOne {
+	cuo.mutation.RemoveInquiryIDs(ids...)
+	return cuo
+}
+
+// RemoveInquiries removes "inquiries" edges to Inquiries entities.
+func (cuo *CustomerUpdateOne) RemoveInquiries(i ...*Inquiries) *CustomerUpdateOne {
+	ids := make([]uuid.UUID, len(i))
+	for j := range i {
+		ids[j] = i[j].ID
+	}
+	return cuo.RemoveInquiryIDs(ids...)
 }
 
 // ClearCreditScore clears the "credit_score" edge to the CreditScore entity.
@@ -691,6 +809,51 @@ func (cuo *CustomerUpdateOne) sqlSave(ctx context.Context) (_node *Customer, err
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(account.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if cuo.mutation.InquiriesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   customer.InquiriesTable,
+			Columns: []string{customer.InquiriesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(inquiries.FieldID, field.TypeUUID),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := cuo.mutation.RemovedInquiriesIDs(); len(nodes) > 0 && !cuo.mutation.InquiriesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   customer.InquiriesTable,
+			Columns: []string{customer.InquiriesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(inquiries.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := cuo.mutation.InquiriesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   customer.InquiriesTable,
+			Columns: []string{customer.InquiriesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(inquiries.FieldID, field.TypeUUID),
 			},
 		}
 		for _, k := range nodes {

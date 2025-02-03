@@ -7,6 +7,7 @@ import (
 	"credit_svc/adapters/database/ent/account"
 	"credit_svc/adapters/database/ent/creditscore"
 	"credit_svc/adapters/database/ent/customer"
+	"credit_svc/adapters/database/ent/inquiries"
 	"credit_svc/adapters/database/ent/paymenthistory"
 	"errors"
 	"fmt"
@@ -79,6 +80,7 @@ func checkColumn(table, column string) error {
 			account.Table:        account.ValidColumn,
 			creditscore.Table:    creditscore.ValidColumn,
 			customer.Table:       customer.ValidColumn,
+			inquiries.Table:      inquiries.ValidColumn,
 			paymenthistory.Table: paymenthistory.ValidColumn,
 		})
 	})
