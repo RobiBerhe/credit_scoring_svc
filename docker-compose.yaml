@@ -1,0 +1,31 @@
+version: '3.8'
+
+services:
+  app:
+    env_file:
+      - .env
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: credit_scoring_eng
+    ports:
+      - "5565:5565"
+    depends_on:
+      - db
+    volumes:
+      - uploads:/app/uploads
+
+  db:
+    image: postgres:15
+    container_name: credit_score_db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: DB_P@ssw0rd
+      POSTGRES_DB: loan_db
+    ports:
+      - "5434:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+volumes:
+  pgdata:
