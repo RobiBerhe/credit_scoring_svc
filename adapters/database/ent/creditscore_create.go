@@ -91,6 +91,76 @@ func (csc *CreditScoreCreate) SetNillableRecentCreditInquiries(i *int) *CreditSc
 	return csc
 }
 
+// SetHasAccount sets the "has_account" field.
+func (csc *CreditScoreCreate) SetHasAccount(b bool) *CreditScoreCreate {
+	csc.mutation.SetHasAccount(b)
+	return csc
+}
+
+// SetNillableHasAccount sets the "has_account" field if the given value is not nil.
+func (csc *CreditScoreCreate) SetNillableHasAccount(b *bool) *CreditScoreCreate {
+	if b != nil {
+		csc.SetHasAccount(*b)
+	}
+	return csc
+}
+
+// SetIsLoanCustomer sets the "is_loan_customer" field.
+func (csc *CreditScoreCreate) SetIsLoanCustomer(b bool) *CreditScoreCreate {
+	csc.mutation.SetIsLoanCustomer(b)
+	return csc
+}
+
+// SetNillableIsLoanCustomer sets the "is_loan_customer" field if the given value is not nil.
+func (csc *CreditScoreCreate) SetNillableIsLoanCustomer(b *bool) *CreditScoreCreate {
+	if b != nil {
+		csc.SetIsLoanCustomer(*b)
+	}
+	return csc
+}
+
+// SetHasRenewedID sets the "has_renewed_id" field.
+func (csc *CreditScoreCreate) SetHasRenewedID(b bool) *CreditScoreCreate {
+	csc.mutation.SetHasRenewedID(b)
+	return csc
+}
+
+// SetNillableHasRenewedID sets the "has_renewed_id" field if the given value is not nil.
+func (csc *CreditScoreCreate) SetNillableHasRenewedID(b *bool) *CreditScoreCreate {
+	if b != nil {
+		csc.SetHasRenewedID(*b)
+	}
+	return csc
+}
+
+// SetHasOwnSimCard sets the "has_own_sim_card" field.
+func (csc *CreditScoreCreate) SetHasOwnSimCard(b bool) *CreditScoreCreate {
+	csc.mutation.SetHasOwnSimCard(b)
+	return csc
+}
+
+// SetNillableHasOwnSimCard sets the "has_own_sim_card" field if the given value is not nil.
+func (csc *CreditScoreCreate) SetNillableHasOwnSimCard(b *bool) *CreditScoreCreate {
+	if b != nil {
+		csc.SetHasOwnSimCard(*b)
+	}
+	return csc
+}
+
+// SetAgeAbove18 sets the "age_above_18" field.
+func (csc *CreditScoreCreate) SetAgeAbove18(b bool) *CreditScoreCreate {
+	csc.mutation.SetAgeAbove18(b)
+	return csc
+}
+
+// SetNillableAgeAbove18 sets the "age_above_18" field if the given value is not nil.
+func (csc *CreditScoreCreate) SetNillableAgeAbove18(b *bool) *CreditScoreCreate {
+	if b != nil {
+		csc.SetAgeAbove18(*b)
+	}
+	return csc
+}
+
 // SetValue sets the "value" field.
 func (csc *CreditScoreCreate) SetValue(i int) *CreditScoreCreate {
 	csc.mutation.SetValue(i)
@@ -193,6 +263,26 @@ func (csc *CreditScoreCreate) defaults() {
 		v := creditscore.DefaultRecentCreditInquiries
 		csc.mutation.SetRecentCreditInquiries(v)
 	}
+	if _, ok := csc.mutation.HasAccount(); !ok {
+		v := creditscore.DefaultHasAccount
+		csc.mutation.SetHasAccount(v)
+	}
+	if _, ok := csc.mutation.IsLoanCustomer(); !ok {
+		v := creditscore.DefaultIsLoanCustomer
+		csc.mutation.SetIsLoanCustomer(v)
+	}
+	if _, ok := csc.mutation.HasRenewedID(); !ok {
+		v := creditscore.DefaultHasRenewedID
+		csc.mutation.SetHasRenewedID(v)
+	}
+	if _, ok := csc.mutation.HasOwnSimCard(); !ok {
+		v := creditscore.DefaultHasOwnSimCard
+		csc.mutation.SetHasOwnSimCard(v)
+	}
+	if _, ok := csc.mutation.AgeAbove18(); !ok {
+		v := creditscore.DefaultAgeAbove18
+		csc.mutation.SetAgeAbove18(v)
+	}
 	if _, ok := csc.mutation.Value(); !ok {
 		v := creditscore.DefaultValue
 		csc.mutation.SetValue(v)
@@ -219,6 +309,21 @@ func (csc *CreditScoreCreate) check() error {
 	}
 	if _, ok := csc.mutation.RecentCreditInquiries(); !ok {
 		return &ValidationError{Name: "recent_credit_inquiries", err: errors.New(`ent: missing required field "CreditScore.recent_credit_inquiries"`)}
+	}
+	if _, ok := csc.mutation.HasAccount(); !ok {
+		return &ValidationError{Name: "has_account", err: errors.New(`ent: missing required field "CreditScore.has_account"`)}
+	}
+	if _, ok := csc.mutation.IsLoanCustomer(); !ok {
+		return &ValidationError{Name: "is_loan_customer", err: errors.New(`ent: missing required field "CreditScore.is_loan_customer"`)}
+	}
+	if _, ok := csc.mutation.HasRenewedID(); !ok {
+		return &ValidationError{Name: "has_renewed_id", err: errors.New(`ent: missing required field "CreditScore.has_renewed_id"`)}
+	}
+	if _, ok := csc.mutation.HasOwnSimCard(); !ok {
+		return &ValidationError{Name: "has_own_sim_card", err: errors.New(`ent: missing required field "CreditScore.has_own_sim_card"`)}
+	}
+	if _, ok := csc.mutation.AgeAbove18(); !ok {
+		return &ValidationError{Name: "age_above_18", err: errors.New(`ent: missing required field "CreditScore.age_above_18"`)}
 	}
 	if _, ok := csc.mutation.Value(); !ok {
 		return &ValidationError{Name: "value", err: errors.New(`ent: missing required field "CreditScore.value"`)}
@@ -277,6 +382,26 @@ func (csc *CreditScoreCreate) createSpec() (*CreditScore, *sqlgraph.CreateSpec) 
 	if value, ok := csc.mutation.RecentCreditInquiries(); ok {
 		_spec.SetField(creditscore.FieldRecentCreditInquiries, field.TypeInt, value)
 		_node.RecentCreditInquiries = value
+	}
+	if value, ok := csc.mutation.HasAccount(); ok {
+		_spec.SetField(creditscore.FieldHasAccount, field.TypeBool, value)
+		_node.HasAccount = value
+	}
+	if value, ok := csc.mutation.IsLoanCustomer(); ok {
+		_spec.SetField(creditscore.FieldIsLoanCustomer, field.TypeBool, value)
+		_node.IsLoanCustomer = value
+	}
+	if value, ok := csc.mutation.HasRenewedID(); ok {
+		_spec.SetField(creditscore.FieldHasRenewedID, field.TypeBool, value)
+		_node.HasRenewedID = value
+	}
+	if value, ok := csc.mutation.HasOwnSimCard(); ok {
+		_spec.SetField(creditscore.FieldHasOwnSimCard, field.TypeBool, value)
+		_node.HasOwnSimCard = value
+	}
+	if value, ok := csc.mutation.AgeAbove18(); ok {
+		_spec.SetField(creditscore.FieldAgeAbove18, field.TypeBool, value)
+		_node.AgeAbove18 = value
 	}
 	if value, ok := csc.mutation.Value(); ok {
 		_spec.SetField(creditscore.FieldValue, field.TypeInt, value)

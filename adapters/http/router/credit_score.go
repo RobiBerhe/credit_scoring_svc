@@ -21,6 +21,7 @@ func CreditScore(rg *gin.RouterGroup, client *ent.Client) *gin.RouterGroup {
 	csrg := rg.Group("/credit-scores")
 	{
 		csrg.GET("/:customerId", cshandler.GetCustomerCreditScore)
+		csrg.POST("/calculate-credit-limit/:customerId", cshandler.CalculateCreditLimit)
 	}
 
 	return csrg

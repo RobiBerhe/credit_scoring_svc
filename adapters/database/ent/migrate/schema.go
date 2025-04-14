@@ -48,6 +48,11 @@ var (
 		{Name: "length_of_credit_history", Type: field.TypeFloat32, Default: 0},
 		{Name: "types_of_credit_accounts", Type: field.TypeInt, Default: 0},
 		{Name: "recent_credit_inquiries", Type: field.TypeInt, Default: 0},
+		{Name: "has_account", Type: field.TypeBool, Default: false},
+		{Name: "is_loan_customer", Type: field.TypeBool, Default: false},
+		{Name: "has_renewed_id", Type: field.TypeBool, Default: false},
+		{Name: "has_own_sim_card", Type: field.TypeBool, Default: false},
+		{Name: "age_above_18", Type: field.TypeBool, Default: false},
 		{Name: "value", Type: field.TypeInt, Default: 0},
 		{Name: "customer_credit_score", Type: field.TypeUUID, Unique: true, Nullable: true},
 	}
@@ -59,7 +64,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "credit_scores_customers_credit_score",
-				Columns:    []*schema.Column{CreditScoresColumns[7]},
+				Columns:    []*schema.Column{CreditScoresColumns[12]},
 				RefColumns: []*schema.Column{CustomersColumns[0]},
 				OnDelete:   schema.SetNull,
 			},

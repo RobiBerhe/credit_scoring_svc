@@ -875,6 +875,11 @@ type CreditScoreMutation struct {
 	addtypes_of_credit_accounts *int
 	recent_credit_inquiries     *int
 	addrecent_credit_inquiries  *int
+	has_account                 *bool
+	is_loan_customer            *bool
+	has_renewed_id              *bool
+	has_own_sim_card            *bool
+	age_above_18                *bool
 	value                       *int
 	addvalue                    *int
 	clearedFields               map[string]struct{}
@@ -1269,6 +1274,186 @@ func (m *CreditScoreMutation) ResetRecentCreditInquiries() {
 	m.addrecent_credit_inquiries = nil
 }
 
+// SetHasAccount sets the "has_account" field.
+func (m *CreditScoreMutation) SetHasAccount(b bool) {
+	m.has_account = &b
+}
+
+// HasAccount returns the value of the "has_account" field in the mutation.
+func (m *CreditScoreMutation) HasAccount() (r bool, exists bool) {
+	v := m.has_account
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldHasAccount returns the old "has_account" field's value of the CreditScore entity.
+// If the CreditScore object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *CreditScoreMutation) OldHasAccount(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldHasAccount is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldHasAccount requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldHasAccount: %w", err)
+	}
+	return oldValue.HasAccount, nil
+}
+
+// ResetHasAccount resets all changes to the "has_account" field.
+func (m *CreditScoreMutation) ResetHasAccount() {
+	m.has_account = nil
+}
+
+// SetIsLoanCustomer sets the "is_loan_customer" field.
+func (m *CreditScoreMutation) SetIsLoanCustomer(b bool) {
+	m.is_loan_customer = &b
+}
+
+// IsLoanCustomer returns the value of the "is_loan_customer" field in the mutation.
+func (m *CreditScoreMutation) IsLoanCustomer() (r bool, exists bool) {
+	v := m.is_loan_customer
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldIsLoanCustomer returns the old "is_loan_customer" field's value of the CreditScore entity.
+// If the CreditScore object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *CreditScoreMutation) OldIsLoanCustomer(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldIsLoanCustomer is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldIsLoanCustomer requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldIsLoanCustomer: %w", err)
+	}
+	return oldValue.IsLoanCustomer, nil
+}
+
+// ResetIsLoanCustomer resets all changes to the "is_loan_customer" field.
+func (m *CreditScoreMutation) ResetIsLoanCustomer() {
+	m.is_loan_customer = nil
+}
+
+// SetHasRenewedID sets the "has_renewed_id" field.
+func (m *CreditScoreMutation) SetHasRenewedID(b bool) {
+	m.has_renewed_id = &b
+}
+
+// HasRenewedID returns the value of the "has_renewed_id" field in the mutation.
+func (m *CreditScoreMutation) HasRenewedID() (r bool, exists bool) {
+	v := m.has_renewed_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldHasRenewedID returns the old "has_renewed_id" field's value of the CreditScore entity.
+// If the CreditScore object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *CreditScoreMutation) OldHasRenewedID(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldHasRenewedID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldHasRenewedID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldHasRenewedID: %w", err)
+	}
+	return oldValue.HasRenewedID, nil
+}
+
+// ResetHasRenewedID resets all changes to the "has_renewed_id" field.
+func (m *CreditScoreMutation) ResetHasRenewedID() {
+	m.has_renewed_id = nil
+}
+
+// SetHasOwnSimCard sets the "has_own_sim_card" field.
+func (m *CreditScoreMutation) SetHasOwnSimCard(b bool) {
+	m.has_own_sim_card = &b
+}
+
+// HasOwnSimCard returns the value of the "has_own_sim_card" field in the mutation.
+func (m *CreditScoreMutation) HasOwnSimCard() (r bool, exists bool) {
+	v := m.has_own_sim_card
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldHasOwnSimCard returns the old "has_own_sim_card" field's value of the CreditScore entity.
+// If the CreditScore object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *CreditScoreMutation) OldHasOwnSimCard(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldHasOwnSimCard is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldHasOwnSimCard requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldHasOwnSimCard: %w", err)
+	}
+	return oldValue.HasOwnSimCard, nil
+}
+
+// ResetHasOwnSimCard resets all changes to the "has_own_sim_card" field.
+func (m *CreditScoreMutation) ResetHasOwnSimCard() {
+	m.has_own_sim_card = nil
+}
+
+// SetAgeAbove18 sets the "age_above_18" field.
+func (m *CreditScoreMutation) SetAgeAbove18(b bool) {
+	m.age_above_18 = &b
+}
+
+// AgeAbove18 returns the value of the "age_above_18" field in the mutation.
+func (m *CreditScoreMutation) AgeAbove18() (r bool, exists bool) {
+	v := m.age_above_18
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAgeAbove18 returns the old "age_above_18" field's value of the CreditScore entity.
+// If the CreditScore object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *CreditScoreMutation) OldAgeAbove18(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAgeAbove18 is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAgeAbove18 requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAgeAbove18: %w", err)
+	}
+	return oldValue.AgeAbove18, nil
+}
+
+// ResetAgeAbove18 resets all changes to the "age_above_18" field.
+func (m *CreditScoreMutation) ResetAgeAbove18() {
+	m.age_above_18 = nil
+}
+
 // SetValue sets the "value" field.
 func (m *CreditScoreMutation) SetValue(i int) {
 	m.value = &i
@@ -1398,7 +1583,7 @@ func (m *CreditScoreMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *CreditScoreMutation) Fields() []string {
-	fields := make([]string, 0, 6)
+	fields := make([]string, 0, 11)
 	if m.payment_history != nil {
 		fields = append(fields, creditscore.FieldPaymentHistory)
 	}
@@ -1413,6 +1598,21 @@ func (m *CreditScoreMutation) Fields() []string {
 	}
 	if m.recent_credit_inquiries != nil {
 		fields = append(fields, creditscore.FieldRecentCreditInquiries)
+	}
+	if m.has_account != nil {
+		fields = append(fields, creditscore.FieldHasAccount)
+	}
+	if m.is_loan_customer != nil {
+		fields = append(fields, creditscore.FieldIsLoanCustomer)
+	}
+	if m.has_renewed_id != nil {
+		fields = append(fields, creditscore.FieldHasRenewedID)
+	}
+	if m.has_own_sim_card != nil {
+		fields = append(fields, creditscore.FieldHasOwnSimCard)
+	}
+	if m.age_above_18 != nil {
+		fields = append(fields, creditscore.FieldAgeAbove18)
 	}
 	if m.value != nil {
 		fields = append(fields, creditscore.FieldValue)
@@ -1435,6 +1635,16 @@ func (m *CreditScoreMutation) Field(name string) (ent.Value, bool) {
 		return m.TypesOfCreditAccounts()
 	case creditscore.FieldRecentCreditInquiries:
 		return m.RecentCreditInquiries()
+	case creditscore.FieldHasAccount:
+		return m.HasAccount()
+	case creditscore.FieldIsLoanCustomer:
+		return m.IsLoanCustomer()
+	case creditscore.FieldHasRenewedID:
+		return m.HasRenewedID()
+	case creditscore.FieldHasOwnSimCard:
+		return m.HasOwnSimCard()
+	case creditscore.FieldAgeAbove18:
+		return m.AgeAbove18()
 	case creditscore.FieldValue:
 		return m.Value()
 	}
@@ -1456,6 +1666,16 @@ func (m *CreditScoreMutation) OldField(ctx context.Context, name string) (ent.Va
 		return m.OldTypesOfCreditAccounts(ctx)
 	case creditscore.FieldRecentCreditInquiries:
 		return m.OldRecentCreditInquiries(ctx)
+	case creditscore.FieldHasAccount:
+		return m.OldHasAccount(ctx)
+	case creditscore.FieldIsLoanCustomer:
+		return m.OldIsLoanCustomer(ctx)
+	case creditscore.FieldHasRenewedID:
+		return m.OldHasRenewedID(ctx)
+	case creditscore.FieldHasOwnSimCard:
+		return m.OldHasOwnSimCard(ctx)
+	case creditscore.FieldAgeAbove18:
+		return m.OldAgeAbove18(ctx)
 	case creditscore.FieldValue:
 		return m.OldValue(ctx)
 	}
@@ -1501,6 +1721,41 @@ func (m *CreditScoreMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetRecentCreditInquiries(v)
+		return nil
+	case creditscore.FieldHasAccount:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetHasAccount(v)
+		return nil
+	case creditscore.FieldIsLoanCustomer:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetIsLoanCustomer(v)
+		return nil
+	case creditscore.FieldHasRenewedID:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetHasRenewedID(v)
+		return nil
+	case creditscore.FieldHasOwnSimCard:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetHasOwnSimCard(v)
+		return nil
+	case creditscore.FieldAgeAbove18:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAgeAbove18(v)
 		return nil
 	case creditscore.FieldValue:
 		v, ok := value.(int)
@@ -1647,6 +1902,21 @@ func (m *CreditScoreMutation) ResetField(name string) error {
 		return nil
 	case creditscore.FieldRecentCreditInquiries:
 		m.ResetRecentCreditInquiries()
+		return nil
+	case creditscore.FieldHasAccount:
+		m.ResetHasAccount()
+		return nil
+	case creditscore.FieldIsLoanCustomer:
+		m.ResetIsLoanCustomer()
+		return nil
+	case creditscore.FieldHasRenewedID:
+		m.ResetHasRenewedID()
+		return nil
+	case creditscore.FieldHasOwnSimCard:
+		m.ResetHasOwnSimCard()
+		return nil
+	case creditscore.FieldAgeAbove18:
+		m.ResetAgeAbove18()
 		return nil
 	case creditscore.FieldValue:
 		m.ResetValue()

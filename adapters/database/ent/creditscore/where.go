@@ -80,6 +80,31 @@ func RecentCreditInquiries(v int) predicate.CreditScore {
 	return predicate.CreditScore(sql.FieldEQ(FieldRecentCreditInquiries, v))
 }
 
+// HasAccount applies equality check predicate on the "has_account" field. It's identical to HasAccountEQ.
+func HasAccount(v bool) predicate.CreditScore {
+	return predicate.CreditScore(sql.FieldEQ(FieldHasAccount, v))
+}
+
+// IsLoanCustomer applies equality check predicate on the "is_loan_customer" field. It's identical to IsLoanCustomerEQ.
+func IsLoanCustomer(v bool) predicate.CreditScore {
+	return predicate.CreditScore(sql.FieldEQ(FieldIsLoanCustomer, v))
+}
+
+// HasRenewedID applies equality check predicate on the "has_renewed_id" field. It's identical to HasRenewedIDEQ.
+func HasRenewedID(v bool) predicate.CreditScore {
+	return predicate.CreditScore(sql.FieldEQ(FieldHasRenewedID, v))
+}
+
+// HasOwnSimCard applies equality check predicate on the "has_own_sim_card" field. It's identical to HasOwnSimCardEQ.
+func HasOwnSimCard(v bool) predicate.CreditScore {
+	return predicate.CreditScore(sql.FieldEQ(FieldHasOwnSimCard, v))
+}
+
+// AgeAbove18 applies equality check predicate on the "age_above_18" field. It's identical to AgeAbove18EQ.
+func AgeAbove18(v bool) predicate.CreditScore {
+	return predicate.CreditScore(sql.FieldEQ(FieldAgeAbove18, v))
+}
+
 // Value applies equality check predicate on the "value" field. It's identical to ValueEQ.
 func Value(v int) predicate.CreditScore {
 	return predicate.CreditScore(sql.FieldEQ(FieldValue, v))
@@ -283,6 +308,56 @@ func RecentCreditInquiriesLT(v int) predicate.CreditScore {
 // RecentCreditInquiriesLTE applies the LTE predicate on the "recent_credit_inquiries" field.
 func RecentCreditInquiriesLTE(v int) predicate.CreditScore {
 	return predicate.CreditScore(sql.FieldLTE(FieldRecentCreditInquiries, v))
+}
+
+// HasAccountEQ applies the EQ predicate on the "has_account" field.
+func HasAccountEQ(v bool) predicate.CreditScore {
+	return predicate.CreditScore(sql.FieldEQ(FieldHasAccount, v))
+}
+
+// HasAccountNEQ applies the NEQ predicate on the "has_account" field.
+func HasAccountNEQ(v bool) predicate.CreditScore {
+	return predicate.CreditScore(sql.FieldNEQ(FieldHasAccount, v))
+}
+
+// IsLoanCustomerEQ applies the EQ predicate on the "is_loan_customer" field.
+func IsLoanCustomerEQ(v bool) predicate.CreditScore {
+	return predicate.CreditScore(sql.FieldEQ(FieldIsLoanCustomer, v))
+}
+
+// IsLoanCustomerNEQ applies the NEQ predicate on the "is_loan_customer" field.
+func IsLoanCustomerNEQ(v bool) predicate.CreditScore {
+	return predicate.CreditScore(sql.FieldNEQ(FieldIsLoanCustomer, v))
+}
+
+// HasRenewedIDEQ applies the EQ predicate on the "has_renewed_id" field.
+func HasRenewedIDEQ(v bool) predicate.CreditScore {
+	return predicate.CreditScore(sql.FieldEQ(FieldHasRenewedID, v))
+}
+
+// HasRenewedIDNEQ applies the NEQ predicate on the "has_renewed_id" field.
+func HasRenewedIDNEQ(v bool) predicate.CreditScore {
+	return predicate.CreditScore(sql.FieldNEQ(FieldHasRenewedID, v))
+}
+
+// HasOwnSimCardEQ applies the EQ predicate on the "has_own_sim_card" field.
+func HasOwnSimCardEQ(v bool) predicate.CreditScore {
+	return predicate.CreditScore(sql.FieldEQ(FieldHasOwnSimCard, v))
+}
+
+// HasOwnSimCardNEQ applies the NEQ predicate on the "has_own_sim_card" field.
+func HasOwnSimCardNEQ(v bool) predicate.CreditScore {
+	return predicate.CreditScore(sql.FieldNEQ(FieldHasOwnSimCard, v))
+}
+
+// AgeAbove18EQ applies the EQ predicate on the "age_above_18" field.
+func AgeAbove18EQ(v bool) predicate.CreditScore {
+	return predicate.CreditScore(sql.FieldEQ(FieldAgeAbove18, v))
+}
+
+// AgeAbove18NEQ applies the NEQ predicate on the "age_above_18" field.
+func AgeAbove18NEQ(v bool) predicate.CreditScore {
+	return predicate.CreditScore(sql.FieldNEQ(FieldAgeAbove18, v))
 }
 
 // ValueEQ applies the EQ predicate on the "value" field.

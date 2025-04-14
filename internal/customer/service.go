@@ -66,16 +66,33 @@ func (s *ServiceImpl) GetCustomerByPhoneNumber(phoneNumber string) (*GetCustomer
 	return &GetCustomerResponse{Customer: c}, nil
 }
 
+// func (s *ServiceImpl) CreateCustomer(req CreateCustomerRequest) (*CreateCustomerResponse, *exception.Exception) {
+// 	log.Println("[service] create customer..")
+// 	if err := req.Validate(); err != nil {
+// 		return nil, err
+// 	}
+// 	_, err := s.CustomerRepository.GetCustomerByPhoneNumber(req.Customer.PhoneNumer)
+// 	if err == nil {
+// 		return nil, exception.InvalidRequest("customer with phone number already exists")
+// 	}
+// 	c, err := s.CustomerRepository.CreateCustomer(&req.Customer)
+// 	if err != nil {
+// 		log.Print("error creating customer :>> ", err.Detail)
+// 		return nil, err
+// 	}
+// 	return &CreateCustomerResponse{Customer: c}, nil
+// }
+
 func (s *ServiceImpl) CreateCustomer(req CreateCustomerRequest) (*CreateCustomerResponse, *exception.Exception) {
 	log.Println("[service] create customer..")
 	if err := req.Validate(); err != nil {
 		return nil, err
 	}
-	_, err := s.CustomerRepository.GetCustomerByPhoneNumber(req.Customer.PhoneNumer)
+	_, err := s.CustomerRepository.GetCustomerByPhoneNumber(req.PhoneNumer)
 	if err == nil {
 		return nil, exception.InvalidRequest("customer with phone number already exists")
 	}
-	c, err := s.CustomerRepository.CreateCustomer(&req.Customer)
+	c, err := s.CustomerRepository.CreateCustomer(&req)
 	if err != nil {
 		log.Print("error creating customer :>> ", err.Detail)
 		return nil, err

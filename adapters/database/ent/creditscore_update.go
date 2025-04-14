@@ -134,6 +134,76 @@ func (csu *CreditScoreUpdate) AddRecentCreditInquiries(i int) *CreditScoreUpdate
 	return csu
 }
 
+// SetHasAccount sets the "has_account" field.
+func (csu *CreditScoreUpdate) SetHasAccount(b bool) *CreditScoreUpdate {
+	csu.mutation.SetHasAccount(b)
+	return csu
+}
+
+// SetNillableHasAccount sets the "has_account" field if the given value is not nil.
+func (csu *CreditScoreUpdate) SetNillableHasAccount(b *bool) *CreditScoreUpdate {
+	if b != nil {
+		csu.SetHasAccount(*b)
+	}
+	return csu
+}
+
+// SetIsLoanCustomer sets the "is_loan_customer" field.
+func (csu *CreditScoreUpdate) SetIsLoanCustomer(b bool) *CreditScoreUpdate {
+	csu.mutation.SetIsLoanCustomer(b)
+	return csu
+}
+
+// SetNillableIsLoanCustomer sets the "is_loan_customer" field if the given value is not nil.
+func (csu *CreditScoreUpdate) SetNillableIsLoanCustomer(b *bool) *CreditScoreUpdate {
+	if b != nil {
+		csu.SetIsLoanCustomer(*b)
+	}
+	return csu
+}
+
+// SetHasRenewedID sets the "has_renewed_id" field.
+func (csu *CreditScoreUpdate) SetHasRenewedID(b bool) *CreditScoreUpdate {
+	csu.mutation.SetHasRenewedID(b)
+	return csu
+}
+
+// SetNillableHasRenewedID sets the "has_renewed_id" field if the given value is not nil.
+func (csu *CreditScoreUpdate) SetNillableHasRenewedID(b *bool) *CreditScoreUpdate {
+	if b != nil {
+		csu.SetHasRenewedID(*b)
+	}
+	return csu
+}
+
+// SetHasOwnSimCard sets the "has_own_sim_card" field.
+func (csu *CreditScoreUpdate) SetHasOwnSimCard(b bool) *CreditScoreUpdate {
+	csu.mutation.SetHasOwnSimCard(b)
+	return csu
+}
+
+// SetNillableHasOwnSimCard sets the "has_own_sim_card" field if the given value is not nil.
+func (csu *CreditScoreUpdate) SetNillableHasOwnSimCard(b *bool) *CreditScoreUpdate {
+	if b != nil {
+		csu.SetHasOwnSimCard(*b)
+	}
+	return csu
+}
+
+// SetAgeAbove18 sets the "age_above_18" field.
+func (csu *CreditScoreUpdate) SetAgeAbove18(b bool) *CreditScoreUpdate {
+	csu.mutation.SetAgeAbove18(b)
+	return csu
+}
+
+// SetNillableAgeAbove18 sets the "age_above_18" field if the given value is not nil.
+func (csu *CreditScoreUpdate) SetNillableAgeAbove18(b *bool) *CreditScoreUpdate {
+	if b != nil {
+		csu.SetAgeAbove18(*b)
+	}
+	return csu
+}
+
 // SetValue sets the "value" field.
 func (csu *CreditScoreUpdate) SetValue(i int) *CreditScoreUpdate {
 	csu.mutation.ResetValue()
@@ -250,6 +320,21 @@ func (csu *CreditScoreUpdate) sqlSave(ctx context.Context) (n int, err error) {
 	}
 	if value, ok := csu.mutation.AddedRecentCreditInquiries(); ok {
 		_spec.AddField(creditscore.FieldRecentCreditInquiries, field.TypeInt, value)
+	}
+	if value, ok := csu.mutation.HasAccount(); ok {
+		_spec.SetField(creditscore.FieldHasAccount, field.TypeBool, value)
+	}
+	if value, ok := csu.mutation.IsLoanCustomer(); ok {
+		_spec.SetField(creditscore.FieldIsLoanCustomer, field.TypeBool, value)
+	}
+	if value, ok := csu.mutation.HasRenewedID(); ok {
+		_spec.SetField(creditscore.FieldHasRenewedID, field.TypeBool, value)
+	}
+	if value, ok := csu.mutation.HasOwnSimCard(); ok {
+		_spec.SetField(creditscore.FieldHasOwnSimCard, field.TypeBool, value)
+	}
+	if value, ok := csu.mutation.AgeAbove18(); ok {
+		_spec.SetField(creditscore.FieldAgeAbove18, field.TypeBool, value)
 	}
 	if value, ok := csu.mutation.Value(); ok {
 		_spec.SetField(creditscore.FieldValue, field.TypeInt, value)
@@ -411,6 +496,76 @@ func (csuo *CreditScoreUpdateOne) AddRecentCreditInquiries(i int) *CreditScoreUp
 	return csuo
 }
 
+// SetHasAccount sets the "has_account" field.
+func (csuo *CreditScoreUpdateOne) SetHasAccount(b bool) *CreditScoreUpdateOne {
+	csuo.mutation.SetHasAccount(b)
+	return csuo
+}
+
+// SetNillableHasAccount sets the "has_account" field if the given value is not nil.
+func (csuo *CreditScoreUpdateOne) SetNillableHasAccount(b *bool) *CreditScoreUpdateOne {
+	if b != nil {
+		csuo.SetHasAccount(*b)
+	}
+	return csuo
+}
+
+// SetIsLoanCustomer sets the "is_loan_customer" field.
+func (csuo *CreditScoreUpdateOne) SetIsLoanCustomer(b bool) *CreditScoreUpdateOne {
+	csuo.mutation.SetIsLoanCustomer(b)
+	return csuo
+}
+
+// SetNillableIsLoanCustomer sets the "is_loan_customer" field if the given value is not nil.
+func (csuo *CreditScoreUpdateOne) SetNillableIsLoanCustomer(b *bool) *CreditScoreUpdateOne {
+	if b != nil {
+		csuo.SetIsLoanCustomer(*b)
+	}
+	return csuo
+}
+
+// SetHasRenewedID sets the "has_renewed_id" field.
+func (csuo *CreditScoreUpdateOne) SetHasRenewedID(b bool) *CreditScoreUpdateOne {
+	csuo.mutation.SetHasRenewedID(b)
+	return csuo
+}
+
+// SetNillableHasRenewedID sets the "has_renewed_id" field if the given value is not nil.
+func (csuo *CreditScoreUpdateOne) SetNillableHasRenewedID(b *bool) *CreditScoreUpdateOne {
+	if b != nil {
+		csuo.SetHasRenewedID(*b)
+	}
+	return csuo
+}
+
+// SetHasOwnSimCard sets the "has_own_sim_card" field.
+func (csuo *CreditScoreUpdateOne) SetHasOwnSimCard(b bool) *CreditScoreUpdateOne {
+	csuo.mutation.SetHasOwnSimCard(b)
+	return csuo
+}
+
+// SetNillableHasOwnSimCard sets the "has_own_sim_card" field if the given value is not nil.
+func (csuo *CreditScoreUpdateOne) SetNillableHasOwnSimCard(b *bool) *CreditScoreUpdateOne {
+	if b != nil {
+		csuo.SetHasOwnSimCard(*b)
+	}
+	return csuo
+}
+
+// SetAgeAbove18 sets the "age_above_18" field.
+func (csuo *CreditScoreUpdateOne) SetAgeAbove18(b bool) *CreditScoreUpdateOne {
+	csuo.mutation.SetAgeAbove18(b)
+	return csuo
+}
+
+// SetNillableAgeAbove18 sets the "age_above_18" field if the given value is not nil.
+func (csuo *CreditScoreUpdateOne) SetNillableAgeAbove18(b *bool) *CreditScoreUpdateOne {
+	if b != nil {
+		csuo.SetAgeAbove18(*b)
+	}
+	return csuo
+}
+
 // SetValue sets the "value" field.
 func (csuo *CreditScoreUpdateOne) SetValue(i int) *CreditScoreUpdateOne {
 	csuo.mutation.ResetValue()
@@ -557,6 +712,21 @@ func (csuo *CreditScoreUpdateOne) sqlSave(ctx context.Context) (_node *CreditSco
 	}
 	if value, ok := csuo.mutation.AddedRecentCreditInquiries(); ok {
 		_spec.AddField(creditscore.FieldRecentCreditInquiries, field.TypeInt, value)
+	}
+	if value, ok := csuo.mutation.HasAccount(); ok {
+		_spec.SetField(creditscore.FieldHasAccount, field.TypeBool, value)
+	}
+	if value, ok := csuo.mutation.IsLoanCustomer(); ok {
+		_spec.SetField(creditscore.FieldIsLoanCustomer, field.TypeBool, value)
+	}
+	if value, ok := csuo.mutation.HasRenewedID(); ok {
+		_spec.SetField(creditscore.FieldHasRenewedID, field.TypeBool, value)
+	}
+	if value, ok := csuo.mutation.HasOwnSimCard(); ok {
+		_spec.SetField(creditscore.FieldHasOwnSimCard, field.TypeBool, value)
+	}
+	if value, ok := csuo.mutation.AgeAbove18(); ok {
+		_spec.SetField(creditscore.FieldAgeAbove18, field.TypeBool, value)
 	}
 	if value, ok := csuo.mutation.Value(); ok {
 		_spec.SetField(creditscore.FieldValue, field.TypeInt, value)

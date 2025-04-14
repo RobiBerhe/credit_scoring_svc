@@ -63,3 +63,20 @@ func (r *UpdateCreditScoreRequest) Validate() *exception.Exception {
 type GetCreditScoreResponse struct {
 	CreditScore int `json:"credit_score"`
 }
+
+type CalculateCreditLimitRequest struct {
+	CustomerId     uuid.UUID `json:"customer_id" validate:"required"`
+	MinCreditLimit int       `json:"min_credit_limit" validate:"required"`
+	MaxCreditLimit int       `json:"max_credit_limit" validate:"required"`
+}
+
+func (r *CalculateCreditLimitRequest) Validate() *exception.Exception {
+	if errMsgs := validator.Validate(r); len(errMsgs) > 0 {
+		return exception.ValidationError(errMsgs)
+	}
+	return nil
+}
+
+type CalculateCreditLimitResponse struct {
+	AvailableCreditLimit int `json:"available_credit_limit"` //this will be the credit limit that will be given to the customer
+}
