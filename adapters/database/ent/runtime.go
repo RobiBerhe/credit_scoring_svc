@@ -66,8 +66,28 @@ func init() {
 	creditscoreDescRecentCreditInquiries := creditscoreFields[5].Descriptor()
 	// creditscore.DefaultRecentCreditInquiries holds the default value on creation for the recent_credit_inquiries field.
 	creditscore.DefaultRecentCreditInquiries = creditscoreDescRecentCreditInquiries.Default.(int)
+	// creditscoreDescHasAccount is the schema descriptor for has_account field.
+	creditscoreDescHasAccount := creditscoreFields[6].Descriptor()
+	// creditscore.DefaultHasAccount holds the default value on creation for the has_account field.
+	creditscore.DefaultHasAccount = creditscoreDescHasAccount.Default.(bool)
+	// creditscoreDescIsLoanCustomer is the schema descriptor for is_loan_customer field.
+	creditscoreDescIsLoanCustomer := creditscoreFields[7].Descriptor()
+	// creditscore.DefaultIsLoanCustomer holds the default value on creation for the is_loan_customer field.
+	creditscore.DefaultIsLoanCustomer = creditscoreDescIsLoanCustomer.Default.(bool)
+	// creditscoreDescHasRenewedID is the schema descriptor for has_renewed_id field.
+	creditscoreDescHasRenewedID := creditscoreFields[8].Descriptor()
+	// creditscore.DefaultHasRenewedID holds the default value on creation for the has_renewed_id field.
+	creditscore.DefaultHasRenewedID = creditscoreDescHasRenewedID.Default.(bool)
+	// creditscoreDescHasOwnSimCard is the schema descriptor for has_own_sim_card field.
+	creditscoreDescHasOwnSimCard := creditscoreFields[9].Descriptor()
+	// creditscore.DefaultHasOwnSimCard holds the default value on creation for the has_own_sim_card field.
+	creditscore.DefaultHasOwnSimCard = creditscoreDescHasOwnSimCard.Default.(bool)
+	// creditscoreDescAgeAbove18 is the schema descriptor for age_above_18 field.
+	creditscoreDescAgeAbove18 := creditscoreFields[10].Descriptor()
+	// creditscore.DefaultAgeAbove18 holds the default value on creation for the age_above_18 field.
+	creditscore.DefaultAgeAbove18 = creditscoreDescAgeAbove18.Default.(bool)
 	// creditscoreDescValue is the schema descriptor for value field.
-	creditscoreDescValue := creditscoreFields[6].Descriptor()
+	creditscoreDescValue := creditscoreFields[11].Descriptor()
 	// creditscore.DefaultValue holds the default value on creation for the value field.
 	creditscore.DefaultValue = creditscoreDescValue.Default.(int)
 	// creditscoreDescID is the schema descriptor for id field.

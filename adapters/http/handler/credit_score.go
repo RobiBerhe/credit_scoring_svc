@@ -39,6 +39,23 @@ func (h *CreditScoreHandler) GetCustomerCreditScore(c *gin.Context) {
 
 }
 
+func (h *CreditScoreHandler) CalculateCreditLimit(c *gin.Context) {
+	customerId := uuid.MustParse(c.Param("customerId"))
+	var req creditscore.CalculateCreditLimitRequest
+	req.CustomerId = customerId
+	if err := c.ShouldBindJSON(&req); err != nil {
+		ex := exception.WithMessage("invalid request").WithStatus(400).WithType(exception.ErrInvalidRequest)
+		c.Error(ex)
+		return
+	}
+	res, err := h.CreditScoreService.CalculateCreditLimit(&req)
+	if err != nil {
+		c.Error(err)
+		return
+	}
+	c.JSON(200, res)
+}
+
 func NewCreditScoreHandler(creditScoreService creditscore.Service) *CreditScoreHandler {
 	return &CreditScoreHandler{
 		CreditScoreService: creditScoreService,

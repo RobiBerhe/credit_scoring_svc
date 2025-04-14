@@ -23,6 +23,16 @@ const (
 	FieldTypesOfCreditAccounts = "types_of_credit_accounts"
 	// FieldRecentCreditInquiries holds the string denoting the recent_credit_inquiries field in the database.
 	FieldRecentCreditInquiries = "recent_credit_inquiries"
+	// FieldHasAccount holds the string denoting the has_account field in the database.
+	FieldHasAccount = "has_account"
+	// FieldIsLoanCustomer holds the string denoting the is_loan_customer field in the database.
+	FieldIsLoanCustomer = "is_loan_customer"
+	// FieldHasRenewedID holds the string denoting the has_renewed_id field in the database.
+	FieldHasRenewedID = "has_renewed_id"
+	// FieldHasOwnSimCard holds the string denoting the has_own_sim_card field in the database.
+	FieldHasOwnSimCard = "has_own_sim_card"
+	// FieldAgeAbove18 holds the string denoting the age_above_18 field in the database.
+	FieldAgeAbove18 = "age_above_18"
 	// FieldValue holds the string denoting the value field in the database.
 	FieldValue = "value"
 	// EdgeCustomer holds the string denoting the customer edge name in mutations.
@@ -46,6 +56,11 @@ var Columns = []string{
 	FieldLengthOfCreditHistory,
 	FieldTypesOfCreditAccounts,
 	FieldRecentCreditInquiries,
+	FieldHasAccount,
+	FieldIsLoanCustomer,
+	FieldHasRenewedID,
+	FieldHasOwnSimCard,
+	FieldAgeAbove18,
 	FieldValue,
 }
 
@@ -81,6 +96,16 @@ var (
 	DefaultTypesOfCreditAccounts int
 	// DefaultRecentCreditInquiries holds the default value on creation for the "recent_credit_inquiries" field.
 	DefaultRecentCreditInquiries int
+	// DefaultHasAccount holds the default value on creation for the "has_account" field.
+	DefaultHasAccount bool
+	// DefaultIsLoanCustomer holds the default value on creation for the "is_loan_customer" field.
+	DefaultIsLoanCustomer bool
+	// DefaultHasRenewedID holds the default value on creation for the "has_renewed_id" field.
+	DefaultHasRenewedID bool
+	// DefaultHasOwnSimCard holds the default value on creation for the "has_own_sim_card" field.
+	DefaultHasOwnSimCard bool
+	// DefaultAgeAbove18 holds the default value on creation for the "age_above_18" field.
+	DefaultAgeAbove18 bool
 	// DefaultValue holds the default value on creation for the "value" field.
 	DefaultValue int
 	// DefaultID holds the default value on creation for the "id" field.
@@ -118,6 +143,31 @@ func ByTypesOfCreditAccounts(opts ...sql.OrderTermOption) OrderOption {
 // ByRecentCreditInquiries orders the results by the recent_credit_inquiries field.
 func ByRecentCreditInquiries(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldRecentCreditInquiries, opts...).ToFunc()
+}
+
+// ByHasAccount orders the results by the has_account field.
+func ByHasAccount(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldHasAccount, opts...).ToFunc()
+}
+
+// ByIsLoanCustomer orders the results by the is_loan_customer field.
+func ByIsLoanCustomer(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldIsLoanCustomer, opts...).ToFunc()
+}
+
+// ByHasRenewedID orders the results by the has_renewed_id field.
+func ByHasRenewedID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldHasRenewedID, opts...).ToFunc()
+}
+
+// ByHasOwnSimCard orders the results by the has_own_sim_card field.
+func ByHasOwnSimCard(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldHasOwnSimCard, opts...).ToFunc()
+}
+
+// ByAgeAbove18 orders the results by the age_above_18 field.
+func ByAgeAbove18(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldAgeAbove18, opts...).ToFunc()
 }
 
 // ByValue orders the results by the value field.

@@ -3,9 +3,10 @@ package postgres
 import (
 	"context"
 	"credit_svc/adapters/database/ent"
+	"credit_svc/adapters/database/ent/creditscore"
 	"credit_svc/adapters/database/ent/customer"
 	daccount "credit_svc/internal/account"
-	creditscore "credit_svc/internal/credit_score"
+	dcreditscore "credit_svc/internal/credit_score"
 	"credit_svc/pkg/exception"
 	"log"
 
@@ -17,8 +18,50 @@ type CreditScoreRepository struct {
 	AccountRepo daccount.AccountRepository
 }
 
+// UpdateValue implements creditscore.CreditScoreRepository.
+func (c *CreditScoreRepository) UpdateValue(customerId uuid.UUID, value int) (*dcreditscore.Entity, *exception.Exception) {
+	cs, err := c.Client.CreditScore.Query().Where(creditscore.HasCustomerWith(customer.ID(customerId))).WithCustomer().First(context.Background())
+	if err != nil {
+		if err.(*ent.NotFoundError) != nil {
+			return nil, exception.NotFoundError("credit score not found")
+		}
+	}
+	cs, err = cs.Update().SetValue(value).Save(context.Background())
+	if err != nil {
+		return nil, exception.InternalServerError("couldn't update credit score", err)
+	}
+	return c.toEntity(cs), nil
+}
+
+// GetWithCustomerId implements creditscore.CreditScoreRepository.
+func (c *CreditScoreRepository) GetWithCustomerId(customerId uuid.UUID) (*dcreditscore.Entity, *exception.Exception) {
+	cs, err := c.Client.CreditScore.Query().Where(creditscore.HasCustomerWith(customer.ID(customerId))).WithCustomer().First(context.Background())
+	if err != nil {
+		if err.(*ent.NotFoundError) != nil {
+			return nil, exception.NotFoundError("credit score not found")
+		}
+		return nil, exception.InternalServerError("couldn't get credit score", err)
+	}
+	return &dcreditscore.Entity{
+		Id: cs.ID,
+		// CustomerId: cs.Edges.Customer.ID,
+		Value:                       cs.Value,
+		PaymentHistoryWeight:        cs.PaymentHistory,
+		CreditUtilizationWeight:     cs.CreditUtilization,
+		LengthOfCreditHistoryWeight: cs.LengthOfCreditHistory,
+		TypesOfCreditAccountsWeight: cs.TypesOfCreditAccounts,
+		RecentCreditInquiriesWeight: cs.RecentCreditInquiries,
+		CustomerId:                  cs.Edges.Customer.ID,
+		HasAccount:                  cs.HasAccount,
+		IsLoanCustomer:              cs.IsLoanCustomer,
+		HasRenewedId:                cs.HasRenewedID,
+		HasOwnSimCard:               cs.HasOwnSimCard,
+		AgeAbove18:                  cs.AgeAbove18,
+	}, nil
+}
+
 // Create implements creditscore.CreditScoreRepository.
-func (c *CreditScoreRepository) Create(entity *creditscore.Entity) (*creditscore.Entity, *exception.Exception) {
+func (c *CreditScoreRepository) Create(entity *dcreditscore.Entity) (*dcreditscore.Entity, *exception.Exception) {
 	cs, err := c.Client.CreditScore.Create().
 		SetCustomerID(entity.CustomerId).
 		SetPaymentHistory(0).
@@ -31,18 +74,36 @@ func (c *CreditScoreRepository) Create(entity *creditscore.Entity) (*creditscore
 	if err != nil {
 		return nil, exception.InternalServerError("couldn't create a credit score", err)
 	}
-	return &creditscore.Entity{
+	return &dcreditscore.Entity{
 		Id:         cs.ID,
 		CustomerId: cs.Edges.Customer.ID,
 		Value:      cs.Value,
 	}, nil
 }
 
-func (csr *CreditScoreRepository) toEntity(cs *ent.CreditScore) *creditscore.Entity {
+func (csr *CreditScoreRepository) toEntity(cs *ent.CreditScore) *dcreditscore.Entity {
 	if cs == nil {
 		return nil
 	}
-	return &creditscore.Entity{
+	if cs.Edges.Customer != nil {
+		return &dcreditscore.Entity{
+			Id: cs.ID,
+			// CustomerId: cs.Edges.Customer.ID,
+			Value:                       cs.Value,
+			PaymentHistoryWeight:        cs.PaymentHistory,
+			CreditUtilizationWeight:     cs.CreditUtilization,
+			LengthOfCreditHistoryWeight: cs.LengthOfCreditHistory,
+			TypesOfCreditAccountsWeight: cs.TypesOfCreditAccounts,
+			RecentCreditInquiriesWeight: cs.RecentCreditInquiries,
+			CustomerId:                  cs.Edges.Customer.ID,
+			HasAccount:                  cs.HasAccount,
+			IsLoanCustomer:              cs.IsLoanCustomer,
+			HasRenewedId:                cs.HasRenewedID,
+			HasOwnSimCard:               cs.HasOwnSimCard,
+			AgeAbove18:                  cs.AgeAbove18,
+		}
+	}
+	return &dcreditscore.Entity{
 		Id: cs.ID,
 		// CustomerId: cs.Edges.Customer.ID,
 		Value:                       cs.Value,
@@ -51,6 +112,11 @@ func (csr *CreditScoreRepository) toEntity(cs *ent.CreditScore) *creditscore.Ent
 		LengthOfCreditHistoryWeight: cs.LengthOfCreditHistory,
 		TypesOfCreditAccountsWeight: cs.TypesOfCreditAccounts,
 		RecentCreditInquiriesWeight: cs.RecentCreditInquiries,
+		HasAccount:                  cs.HasAccount,
+		IsLoanCustomer:              cs.IsLoanCustomer,
+		HasRenewedId:                cs.HasRenewedID,
+		HasOwnSimCard:               cs.HasOwnSimCard,
+		AgeAbove18:                  cs.AgeAbove18,
 	}
 }
 
@@ -60,7 +126,7 @@ func (c *CreditScoreRepository) DeleteByCustomerId(customerId uuid.UUID) *except
 }
 
 // GetByCustomerId implements creditscore.CreditScoreRepository.
-func (csr *CreditScoreRepository) GetByCustomerId(customerId uuid.UUID) (*creditscore.GetCreditScoreResponse, *exception.Exception) {
+func (csr *CreditScoreRepository) GetByCustomerId(customerId uuid.UUID) (*dcreditscore.GetCreditScoreResponse, *exception.Exception) {
 	cust, err := csr.Client.Customer.Query().Where(customer.ID(customerId)).WithCreditScore().First(context.Background())
 	if err != nil {
 		if err.(*ent.NotFoundError) != nil {
@@ -98,7 +164,7 @@ func (csr *CreditScoreRepository) GetByCustomerId(customerId uuid.UUID) (*credit
 
 // we should probably call on update to recalculate credit scores when get credit scores get's called...
 // Update implements creditscore.CreditScoreRepository.
-func (c *CreditScoreRepository) Update(entity *creditscore.Entity) (*creditscore.Entity, *exception.Exception) {
+func (c *CreditScoreRepository) Update(entity *dcreditscore.Entity) (*dcreditscore.Entity, *exception.Exception) {
 	log.Println("updating credit score", entity)
 	// get all active accounts.
 	log.Printf("customer id %v", entity.CustomerId)
@@ -114,7 +180,7 @@ func (c *CreditScoreRepository) Update(entity *creditscore.Entity) (*creditscore
 	return entity, nil
 }
 
-func NewCreditScoreRepository(db *ent.Client, accRepo daccount.AccountRepository) creditscore.CreditScoreRepository {
+func NewCreditScoreRepository(db *ent.Client, accRepo daccount.AccountRepository) dcreditscore.CreditScoreRepository {
 	return &CreditScoreRepository{
 		Client:      db,
 		AccountRepo: accRepo,

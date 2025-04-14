@@ -84,12 +84,19 @@ func toDomainCustomer(c *ent.Customer) *dcustomer.Entity {
 			TypesOfCreditAccountsWeight: c.Edges.CreditScore.TypesOfCreditAccounts,
 			RecentCreditInquiriesWeight: c.Edges.CreditScore.RecentCreditInquiries,
 			Value:                       c.Edges.CreditScore.Value,
+			HasAccount:                  c.Edges.CreditScore.HasAccount,
+			IsLoanCustomer:              c.Edges.CreditScore.IsLoanCustomer,
+			HasRenewedId:                c.Edges.CreditScore.HasRenewedID,
+			HasOwnSimCard:               c.Edges.CreditScore.HasOwnSimCard,
+			AgeAbove18:                  c.Edges.CreditScore.AgeAbove18,
 		},
 	}
 }
 
+// func (cr *CustomerRepository) CreateCustomer(customer *dcustomer.Entity) (*dcustomer.Entity, *exception.Exception) {
+
 // CreateCustomer implements customer.CustomerRepository.
-func (cr *CustomerRepository) CreateCustomer(customer *dcustomer.Entity) (*dcustomer.Entity, *exception.Exception) {
+func (cr *CustomerRepository) CreateCustomer(customer *dcustomer.CreateCustomerRequest) (*dcustomer.Entity, *exception.Exception) {
 	// create a transaction
 	tx, err := cr.Client.Tx(context.Background())
 	if err != nil {
@@ -124,20 +131,27 @@ func (cr *CustomerRepository) CreateCustomer(customer *dcustomer.Entity) (*dcust
 		return nil, exception.InternalServerError("server has encountered some issues, please try again later", err)
 	}
 	log.Println("got past creating customer....")
-	_, err = tx.CreditScore.Create().
+	cs, err := tx.CreditScore.Create().
 		SetCustomerID(c.ID).
 		SetPaymentHistory(0).
 		SetCreditUtilization(0).
 		SetRecentCreditInquiries(0).
 		SetLengthOfCreditHistory(0).
+		SetHasAccount(customer.HasAccount).
+		SetHasRenewedID(customer.HasRenewedId).
+		SetHasOwnSimCard(customer.HasOwnSimCard).
+		SetIsLoanCustomer(customer.IsLoanCustomer).
+		SetAgeAbove18(customer.AgeAbove18).
 		SetValue(300).Save(context.Background())
 	if err != nil {
 		log.Println("error creating credit score", err)
 		return nil, exception.InternalServerError("server has encountered some issues, please try again later", err)
 	}
+	log.Println("credit score has been initialized :>> ", cs)
 	if err := tx.Commit(); err != nil {
 		return nil, exception.InternalServerError("server has encountered some issues, please try again later", err)
 	}
+	c.Edges.CreditScore = cs
 	return toDomainCustomer(c), nil
 }
 

@@ -14,6 +14,7 @@ type Service interface {
 	GetCreditScore(customerId uuid.UUID) (*GetCreditScoreResponse, *exception.Exception)
 	CreateCreditScore(req *CreateCreditScoreRequest) (*Entity, *exception.Exception)
 	UpdateCreditScore(customerId uuid.UUID, creditScore *Entity) (*Entity, *exception.Exception)
+	CalculateCreditLimit(req *CalculateCreditLimitRequest) (*CalculateCreditLimitResponse, *exception.Exception)
 }
 
 type ServiceImpl struct {
@@ -21,6 +22,31 @@ type ServiceImpl struct {
 	accRepo account.AccountRepository
 	iqRepo  iqrepo.InQuiryRepo
 	// cusRepo customer.CustomerRepository
+}
+
+// CalculateCreditLimit implements Service.
+func (s *ServiceImpl) CalculateCreditLimit(req *CalculateCreditLimitRequest) (*CalculateCreditLimitResponse, *exception.Exception) {
+	cs, err := s.repo.GetWithCustomerId(req.CustomerId)
+	if err != nil {
+		return nil, err
+	}
+	log.Println("total credit score: ", cs.Value)
+	// given the credit score, the minimum avialable credit limit and max credit limit calculate how much credit limit (money) (with linear interpolation) can be given to the customer
+	// min credit limit
+	//minCL + ((score - min) / (max - min)) * (maxCL - minCL)
+	log.Println("min credit limit: ", req.MinCreditLimit)
+	//max credit limit
+	log.Println("max credit limit: ", req.MaxCreditLimit)
+	//credit score
+	log.Println("credit score: ", cs.Value)
+	value := float32(cs.Value)
+	minCL := float32(req.MinCreditLimit)
+	maxCL := float32(req.MaxCreditLimit)
+	avialableCreditLimit := minCL + ((value-300)/(850-300))*(maxCL-minCL)
+	// avialableCreditLimit :=( req.MinCreditLimit) + ((cs.Value-req.MinCreditLimit)/(req.MaxCreditLimit-req.MinCreditLimit))*(req.MaxCreditLimit-req.MinCreditLimit)
+	log.Println("avialable credit limit: ", avialableCreditLimit)
+
+	return &CalculateCreditLimitResponse{AvailableCreditLimit: int(avialableCreditLimit)}, nil
 }
 
 // CreateCreditScore implements Service.
@@ -43,6 +69,12 @@ func (s *ServiceImpl) GetCreditScore(customerId uuid.UUID) (*GetCreditScoreRespo
 	// }
 	// return res, nil
 	// get active accounts
+
+	cs, err := s.repo.GetWithCustomerId(customerId)
+	if err != nil {
+		return nil, err
+	}
+
 	acc, err := s.accRepo.GetAccountsByStatus(customerId, "ACTIVE")
 	if err != nil {
 		return nil, err
@@ -73,12 +105,14 @@ func (s *ServiceImpl) GetCreditScore(customerId uuid.UUID) (*GetCreditScoreRespo
 	log.Printf("total credit limit: %v", totalCreditLimit)
 	log.Printf("current balance: %v", currentBalance)
 	if onTimePayments > 0 && totalPayments > 0 {
-		paymentsHistoryWeight = (float32(onTimePayments) / float32(totalPayments)) * 35
+		// paymentsHistoryWeight = (float32(onTimePayments) / float32(totalPayments)) * 35
+		paymentsHistoryWeight = (float32(onTimePayments) / float32(totalPayments)) * 30
 	}
 	log.Printf("payments percentage: %v", paymentsHistoryWeight)
 	creditUtilizationWeight := float32(0.0)
 	if currentBalance > 0 && totalCreditLimit > 0 {
-		creditUtilizationWeight = (1 - (currentBalance / totalCreditLimit)) * 30
+		// creditUtilizationWeight = (1 - (currentBalance / totalCreditLimit)) * 30
+		creditUtilizationWeight = (1 - (currentBalance / totalCreditLimit)) * 25
 	} else {
 		creditUtilizationWeight = 0
 	}
@@ -121,18 +155,46 @@ func (s *ServiceImpl) GetCreditScore(customerId uuid.UUID) (*GetCreditScoreRespo
 	log.Printf("penality factor: %v", penalityFactor)
 	inquiryWeight := penalityFactor * 10
 	log.Printf("inquiry weight: %v", inquiryWeight)
-
 	score := paymentsHistoryWeight + creditUtilizationWeight + lengthOfCreditHistoryWeight + creditMixWeight + inquiryWeight
+	log.Printf("first score: %v", score)
+
+	reqFactors := (AddRequiredFactors(cs) / 10) * 10
+
+	score = score + float32(reqFactors)
+
 	log.Printf("score: %v", score)
 	finalScore := 300 + (score/100)*550
 	log.Printf("final score %v", finalScore)
-
+	_, err = s.repo.UpdateValue(cs.CustomerId, int(finalScore))
+	if err != nil {
+		return nil, err
+	}
 	return &GetCreditScoreResponse{CreditScore: int(finalScore)}, nil
 }
 
 // UpdateCreditScore implements Service.
 func (s *ServiceImpl) UpdateCreditScore(customerId uuid.UUID, creditScore *Entity) (*Entity, *exception.Exception) {
 	panic("unimplemented")
+}
+
+func AddRequiredFactors(cs *Entity) int {
+	score := 0
+	if cs.HasAccount {
+		score = score + 2
+	}
+	if cs.HasOwnSimCard {
+		score = score + 2
+	}
+	if cs.AgeAbove18 {
+		score = score + 2
+	}
+	if cs.HasRenewedId {
+		score = score + 2
+	}
+	if cs.IsLoanCustomer {
+		score = score + 2
+	}
+	return score
 }
 
 func NewService(repo CreditScoreRepository, accRepo account.AccountRepository, inqRepo iqrepo.InQuiryRepo) Service {
