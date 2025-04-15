@@ -26,11 +26,13 @@ type ServiceImpl struct {
 
 // CalculateCreditLimit implements Service.
 func (s *ServiceImpl) CalculateCreditLimit(req *CalculateCreditLimitRequest) (*CalculateCreditLimitResponse, *exception.Exception) {
-	cs, err := s.repo.GetWithCustomerId(req.CustomerId)
+	// cs, err := s.repo.GetWithCustomerId(req.CustomerId)
+	cs, err := s.GetCreditScore(req.CustomerId)
 	if err != nil {
 		return nil, err
 	}
-	log.Println("total credit score: ", cs.Value)
+	// log.Println("total credit score: ", cs.Value)
+	log.Println("total credit score: ", cs.CreditScore)
 	// given the credit score, the minimum avialable credit limit and max credit limit calculate how much credit limit (money) (with linear interpolation) can be given to the customer
 	// min credit limit
 	//minCL + ((score - min) / (max - min)) * (maxCL - minCL)
@@ -38,8 +40,10 @@ func (s *ServiceImpl) CalculateCreditLimit(req *CalculateCreditLimitRequest) (*C
 	//max credit limit
 	log.Println("max credit limit: ", req.MaxCreditLimit)
 	//credit score
-	log.Println("credit score: ", cs.Value)
-	value := float32(cs.Value)
+	// log.Println("credit score: ", cs.Value)
+	log.Println("credit score: ", cs.CreditScore)
+	// value := float32(cs.Value)
+	value := float32(cs.CreditScore)
 	minCL := float32(req.MinCreditLimit)
 	maxCL := float32(req.MaxCreditLimit)
 	avialableCreditLimit := minCL + ((value-300)/(850-300))*(maxCL-minCL)
