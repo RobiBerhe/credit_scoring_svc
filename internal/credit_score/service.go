@@ -132,7 +132,13 @@ func (s *ServiceImpl) GetCreditScore(customerId uuid.UUID) (*GetCreditScoreRespo
 		log.Println("account year->>>>>>: ", (time.Now().Year() - acc.CreatedAt.Year()))
 		accAges = accAges + (time.Now().Year() - acc.CreatedAt.Year())
 	}
-	avgAgeAccounts := accAges / len(allaccs)
+	var avgAgeAccounts int
+	if len(allaccs) > 0 {
+		avgAgeAccounts = accAges / len(allaccs)
+	} else {
+		avgAgeAccounts = 0
+	}
+	// avgAgeAccounts := accAges / len(allaccs)
 	log.Printf("avg age accounts %v", avgAgeAccounts)
 	normalizedAge := float32(avgAgeAccounts) / 5 //assuming age norimalization factor is 5
 	log.Printf("normalized age: %v", normalizedAge)
