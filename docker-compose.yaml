@@ -33,3 +33,6 @@ services:
 
 volumes:
   pgdata:
+networks:
+  loan_service_net:
+    driver: bridge
