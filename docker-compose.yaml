@@ -1,3 +1,42 @@
+# version: '3.8'
+
+# services:
+#   app:
+#     env_file:
+#       - .env
+#     build:
+#       context: .
+#       dockerfile: Dockerfile
+#     container_name: credit_scoring_eng
+#     ports:
+#       - "5565:5565"
+#     depends_on:
+#       srvc_db:
+#         condition: service_healthy
+
+#   srvc_db:
+#     image: postgres:15
+#     container_name: credit_score_service_db
+#     environment:
+#       POSTGRES_USER: postgres
+#       POSTGRES_PASSWORD: DB_P@ssw0rd
+#       POSTGRES_DB: credit_score_db
+#     ports:
+#       - "5436:5432"
+#     volumes:
+#       - pgdata:/var/lib/postgresql/data
+#     healthcheck:
+#       test: ["CMD-SHELL", "pg_isready -U postgres -d credit_score_db"]
+#       interval: 5s
+#       timeout: 5s
+#       retries: 5
+
+# volumes:
+#   pgdata:
+# networks:
+#   loan_service_net:
+#     driver: bridge
+
 version: '3.8'
 
 services:
@@ -13,6 +52,8 @@ services:
     depends_on:
       srvc_db:
         condition: service_healthy
+    networks:
+      - loan_service_net
 
   srvc_db:
     image: postgres:15
@@ -30,9 +71,11 @@ services:
       interval: 5s
       timeout: 5s
       retries: 5
+    networks:
+      - loan_service_net
 
 volumes:
   pgdata:
 networks:
   loan_service_net:
-    driver: bridge
+    external: true
