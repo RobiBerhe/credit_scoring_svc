@@ -30,9 +30,25 @@ func (cc *CustomerCreate) SetFirstName(s string) *CustomerCreate {
 	return cc
 }
 
+// SetNillableFirstName sets the "first_name" field if the given value is not nil.
+func (cc *CustomerCreate) SetNillableFirstName(s *string) *CustomerCreate {
+	if s != nil {
+		cc.SetFirstName(*s)
+	}
+	return cc
+}
+
 // SetMiddleName sets the "middle_name" field.
 func (cc *CustomerCreate) SetMiddleName(s string) *CustomerCreate {
 	cc.mutation.SetMiddleName(s)
+	return cc
+}
+
+// SetNillableMiddleName sets the "middle_name" field if the given value is not nil.
+func (cc *CustomerCreate) SetNillableMiddleName(s *string) *CustomerCreate {
+	if s != nil {
+		cc.SetMiddleName(*s)
+	}
 	return cc
 }
 
@@ -42,15 +58,39 @@ func (cc *CustomerCreate) SetLastName(s string) *CustomerCreate {
 	return cc
 }
 
+// SetNillableLastName sets the "last_name" field if the given value is not nil.
+func (cc *CustomerCreate) SetNillableLastName(s *string) *CustomerCreate {
+	if s != nil {
+		cc.SetLastName(*s)
+	}
+	return cc
+}
+
 // SetPhoneNumber sets the "phone_number" field.
 func (cc *CustomerCreate) SetPhoneNumber(s string) *CustomerCreate {
 	cc.mutation.SetPhoneNumber(s)
 	return cc
 }
 
+// SetNillablePhoneNumber sets the "phone_number" field if the given value is not nil.
+func (cc *CustomerCreate) SetNillablePhoneNumber(s *string) *CustomerCreate {
+	if s != nil {
+		cc.SetPhoneNumber(*s)
+	}
+	return cc
+}
+
 // SetBirthDate sets the "birth_date" field.
 func (cc *CustomerCreate) SetBirthDate(t time.Time) *CustomerCreate {
 	cc.mutation.SetBirthDate(t)
+	return cc
+}
+
+// SetNillableBirthDate sets the "birth_date" field if the given value is not nil.
+func (cc *CustomerCreate) SetNillableBirthDate(t *time.Time) *CustomerCreate {
+	if t != nil {
+		cc.SetBirthDate(*t)
+	}
 	return cc
 }
 
@@ -196,41 +236,6 @@ func (cc *CustomerCreate) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (cc *CustomerCreate) check() error {
-	if _, ok := cc.mutation.FirstName(); !ok {
-		return &ValidationError{Name: "first_name", err: errors.New(`ent: missing required field "Customer.first_name"`)}
-	}
-	if v, ok := cc.mutation.FirstName(); ok {
-		if err := customer.FirstNameValidator(v); err != nil {
-			return &ValidationError{Name: "first_name", err: fmt.Errorf(`ent: validator failed for field "Customer.first_name": %w`, err)}
-		}
-	}
-	if _, ok := cc.mutation.MiddleName(); !ok {
-		return &ValidationError{Name: "middle_name", err: errors.New(`ent: missing required field "Customer.middle_name"`)}
-	}
-	if v, ok := cc.mutation.MiddleName(); ok {
-		if err := customer.MiddleNameValidator(v); err != nil {
-			return &ValidationError{Name: "middle_name", err: fmt.Errorf(`ent: validator failed for field "Customer.middle_name": %w`, err)}
-		}
-	}
-	if _, ok := cc.mutation.LastName(); !ok {
-		return &ValidationError{Name: "last_name", err: errors.New(`ent: missing required field "Customer.last_name"`)}
-	}
-	if v, ok := cc.mutation.LastName(); ok {
-		if err := customer.LastNameValidator(v); err != nil {
-			return &ValidationError{Name: "last_name", err: fmt.Errorf(`ent: validator failed for field "Customer.last_name": %w`, err)}
-		}
-	}
-	if _, ok := cc.mutation.PhoneNumber(); !ok {
-		return &ValidationError{Name: "phone_number", err: errors.New(`ent: missing required field "Customer.phone_number"`)}
-	}
-	if v, ok := cc.mutation.PhoneNumber(); ok {
-		if err := customer.PhoneNumberValidator(v); err != nil {
-			return &ValidationError{Name: "phone_number", err: fmt.Errorf(`ent: validator failed for field "Customer.phone_number": %w`, err)}
-		}
-	}
-	if _, ok := cc.mutation.BirthDate(); !ok {
-		return &ValidationError{Name: "birth_date", err: errors.New(`ent: missing required field "Customer.birth_date"`)}
-	}
 	if _, ok := cc.mutation.CreatedAt(); !ok {
 		return &ValidationError{Name: "created_at", err: errors.New(`ent: missing required field "Customer.created_at"`)}
 	}

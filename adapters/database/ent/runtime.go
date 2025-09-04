@@ -96,22 +96,6 @@ func init() {
 	creditscore.DefaultID = creditscoreDescID.Default.(func() uuid.UUID)
 	customerFields := schema.Customer{}.Fields()
 	_ = customerFields
-	// customerDescFirstName is the schema descriptor for first_name field.
-	customerDescFirstName := customerFields[1].Descriptor()
-	// customer.FirstNameValidator is a validator for the "first_name" field. It is called by the builders before save.
-	customer.FirstNameValidator = customerDescFirstName.Validators[0].(func(string) error)
-	// customerDescMiddleName is the schema descriptor for middle_name field.
-	customerDescMiddleName := customerFields[2].Descriptor()
-	// customer.MiddleNameValidator is a validator for the "middle_name" field. It is called by the builders before save.
-	customer.MiddleNameValidator = customerDescMiddleName.Validators[0].(func(string) error)
-	// customerDescLastName is the schema descriptor for last_name field.
-	customerDescLastName := customerFields[3].Descriptor()
-	// customer.LastNameValidator is a validator for the "last_name" field. It is called by the builders before save.
-	customer.LastNameValidator = customerDescLastName.Validators[0].(func(string) error)
-	// customerDescPhoneNumber is the schema descriptor for phone_number field.
-	customerDescPhoneNumber := customerFields[4].Descriptor()
-	// customer.PhoneNumberValidator is a validator for the "phone_number" field. It is called by the builders before save.
-	customer.PhoneNumberValidator = customerDescPhoneNumber.Validators[0].(func(string) error)
 	// customerDescCreatedAt is the schema descriptor for created_at field.
 	customerDescCreatedAt := customerFields[6].Descriptor()
 	// customer.DefaultCreatedAt holds the default value on creation for the created_at field.

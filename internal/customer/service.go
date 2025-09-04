@@ -85,13 +85,14 @@ func (s *ServiceImpl) GetCustomerByPhoneNumber(phoneNumber string) (*GetCustomer
 
 func (s *ServiceImpl) CreateCustomer(req CreateCustomerRequest) (*CreateCustomerResponse, *exception.Exception) {
 	log.Println("[service] create customer..")
-	if err := req.Validate(); err != nil {
-		return nil, err
-	}
-	_, err := s.CustomerRepository.GetCustomerByPhoneNumber(req.PhoneNumer)
-	if err == nil {
-		return nil, exception.InvalidRequest("customer with phone number already exists")
-	}
+	// disabled validation to allow empty regisration for customers.
+	// if err := req.Validate(); err != nil {
+	// 	return nil, err
+	// }
+	// _, err := s.CustomerRepository.GetCustomerByPhoneNumber(req.PhoneNumer)
+	// if err == nil {
+	// 	return nil, exception.InvalidRequest("customer with phone number already exists")
+	// }
 	c, err := s.CustomerRepository.CreateCustomer(&req)
 	if err != nil {
 		log.Print("error creating customer :>> ", err.Detail)

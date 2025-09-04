@@ -15,14 +15,30 @@ type Customer struct {
 }
 
 // Fields of the Customer.
+// func (Customer) Fields() []ent.Field {
+// 	return []ent.Field{
+// 		field.UUID("id", uuid.UUID{}).Default(uuid.New).Unique().Immutable(),
+// 		field.String("first_name").NotEmpty(),
+// 		field.String("middle_name").NotEmpty(),
+// 		field.String("last_name").NotEmpty(),
+// 		field.String("phone_number").NotEmpty(),
+// 		field.Time("birth_date"),
+// 		// field.Int("credit_score").Default(0), //not a credit score /it just means there is no credit score
+// 		field.Time("created_at").Default(time.Now()),
+// 		field.Time("updated_at").Default(time.Now()),
+// 	}
+// }
+
+// customer fields
+// made optinal to allow empty registration for customers.
 func (Customer) Fields() []ent.Field {
 	return []ent.Field{
 		field.UUID("id", uuid.UUID{}).Default(uuid.New).Unique().Immutable(),
-		field.String("first_name").NotEmpty(),
-		field.String("middle_name").NotEmpty(),
-		field.String("last_name").NotEmpty(),
-		field.String("phone_number").NotEmpty(),
-		field.Time("birth_date"),
+		field.String("first_name").Optional(),
+		field.String("middle_name").Optional(),
+		field.String("last_name").Optional(),
+		field.String("phone_number").Optional(),
+		field.Time("birth_date").Optional(),
 		// field.Int("credit_score").Default(0), //not a credit score /it just means there is no credit score
 		field.Time("created_at").Default(time.Now()),
 		field.Time("updated_at").Default(time.Now()),

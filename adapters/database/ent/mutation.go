@@ -2161,9 +2161,22 @@ func (m *CustomerMutation) OldFirstName(ctx context.Context) (v string, err erro
 	return oldValue.FirstName, nil
 }
 
+// ClearFirstName clears the value of the "first_name" field.
+func (m *CustomerMutation) ClearFirstName() {
+	m.first_name = nil
+	m.clearedFields[customer.FieldFirstName] = struct{}{}
+}
+
+// FirstNameCleared returns if the "first_name" field was cleared in this mutation.
+func (m *CustomerMutation) FirstNameCleared() bool {
+	_, ok := m.clearedFields[customer.FieldFirstName]
+	return ok
+}
+
 // ResetFirstName resets all changes to the "first_name" field.
 func (m *CustomerMutation) ResetFirstName() {
 	m.first_name = nil
+	delete(m.clearedFields, customer.FieldFirstName)
 }
 
 // SetMiddleName sets the "middle_name" field.
@@ -2197,9 +2210,22 @@ func (m *CustomerMutation) OldMiddleName(ctx context.Context) (v string, err err
 	return oldValue.MiddleName, nil
 }
 
+// ClearMiddleName clears the value of the "middle_name" field.
+func (m *CustomerMutation) ClearMiddleName() {
+	m.middle_name = nil
+	m.clearedFields[customer.FieldMiddleName] = struct{}{}
+}
+
+// MiddleNameCleared returns if the "middle_name" field was cleared in this mutation.
+func (m *CustomerMutation) MiddleNameCleared() bool {
+	_, ok := m.clearedFields[customer.FieldMiddleName]
+	return ok
+}
+
 // ResetMiddleName resets all changes to the "middle_name" field.
 func (m *CustomerMutation) ResetMiddleName() {
 	m.middle_name = nil
+	delete(m.clearedFields, customer.FieldMiddleName)
 }
 
 // SetLastName sets the "last_name" field.
@@ -2233,9 +2259,22 @@ func (m *CustomerMutation) OldLastName(ctx context.Context) (v string, err error
 	return oldValue.LastName, nil
 }
 
+// ClearLastName clears the value of the "last_name" field.
+func (m *CustomerMutation) ClearLastName() {
+	m.last_name = nil
+	m.clearedFields[customer.FieldLastName] = struct{}{}
+}
+
+// LastNameCleared returns if the "last_name" field was cleared in this mutation.
+func (m *CustomerMutation) LastNameCleared() bool {
+	_, ok := m.clearedFields[customer.FieldLastName]
+	return ok
+}
+
 // ResetLastName resets all changes to the "last_name" field.
 func (m *CustomerMutation) ResetLastName() {
 	m.last_name = nil
+	delete(m.clearedFields, customer.FieldLastName)
 }
 
 // SetPhoneNumber sets the "phone_number" field.
@@ -2269,9 +2308,22 @@ func (m *CustomerMutation) OldPhoneNumber(ctx context.Context) (v string, err er
 	return oldValue.PhoneNumber, nil
 }
 
+// ClearPhoneNumber clears the value of the "phone_number" field.
+func (m *CustomerMutation) ClearPhoneNumber() {
+	m.phone_number = nil
+	m.clearedFields[customer.FieldPhoneNumber] = struct{}{}
+}
+
+// PhoneNumberCleared returns if the "phone_number" field was cleared in this mutation.
+func (m *CustomerMutation) PhoneNumberCleared() bool {
+	_, ok := m.clearedFields[customer.FieldPhoneNumber]
+	return ok
+}
+
 // ResetPhoneNumber resets all changes to the "phone_number" field.
 func (m *CustomerMutation) ResetPhoneNumber() {
 	m.phone_number = nil
+	delete(m.clearedFields, customer.FieldPhoneNumber)
 }
 
 // SetBirthDate sets the "birth_date" field.
@@ -2305,9 +2357,22 @@ func (m *CustomerMutation) OldBirthDate(ctx context.Context) (v time.Time, err e
 	return oldValue.BirthDate, nil
 }
 
+// ClearBirthDate clears the value of the "birth_date" field.
+func (m *CustomerMutation) ClearBirthDate() {
+	m.birth_date = nil
+	m.clearedFields[customer.FieldBirthDate] = struct{}{}
+}
+
+// BirthDateCleared returns if the "birth_date" field was cleared in this mutation.
+func (m *CustomerMutation) BirthDateCleared() bool {
+	_, ok := m.clearedFields[customer.FieldBirthDate]
+	return ok
+}
+
 // ResetBirthDate resets all changes to the "birth_date" field.
 func (m *CustomerMutation) ResetBirthDate() {
 	m.birth_date = nil
+	delete(m.clearedFields, customer.FieldBirthDate)
 }
 
 // SetCreatedAt sets the "created_at" field.
@@ -2717,7 +2782,23 @@ func (m *CustomerMutation) AddField(name string, value ent.Value) error {
 // ClearedFields returns all nullable fields that were cleared during this
 // mutation.
 func (m *CustomerMutation) ClearedFields() []string {
-	return nil
+	var fields []string
+	if m.FieldCleared(customer.FieldFirstName) {
+		fields = append(fields, customer.FieldFirstName)
+	}
+	if m.FieldCleared(customer.FieldMiddleName) {
+		fields = append(fields, customer.FieldMiddleName)
+	}
+	if m.FieldCleared(customer.FieldLastName) {
+		fields = append(fields, customer.FieldLastName)
+	}
+	if m.FieldCleared(customer.FieldPhoneNumber) {
+		fields = append(fields, customer.FieldPhoneNumber)
+	}
+	if m.FieldCleared(customer.FieldBirthDate) {
+		fields = append(fields, customer.FieldBirthDate)
+	}
+	return fields
 }
 
 // FieldCleared returns a boolean indicating if a field with the given name was
@@ -2730,6 +2811,23 @@ func (m *CustomerMutation) FieldCleared(name string) bool {
 // ClearField clears the value of the field with the given name. It returns an
 // error if the field is not defined in the schema.
 func (m *CustomerMutation) ClearField(name string) error {
+	switch name {
+	case customer.FieldFirstName:
+		m.ClearFirstName()
+		return nil
+	case customer.FieldMiddleName:
+		m.ClearMiddleName()
+		return nil
+	case customer.FieldLastName:
+		m.ClearLastName()
+		return nil
+	case customer.FieldPhoneNumber:
+		m.ClearPhoneNumber()
+		return nil
+	case customer.FieldBirthDate:
+		m.ClearBirthDate()
+		return nil
+	}
 	return fmt.Errorf("unknown Customer nullable field %s", name)
 }
 

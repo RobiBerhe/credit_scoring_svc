@@ -73,11 +73,11 @@ var (
 	// CustomersColumns holds the columns for the "customers" table.
 	CustomersColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUUID, Unique: true},
-		{Name: "first_name", Type: field.TypeString},
-		{Name: "middle_name", Type: field.TypeString},
-		{Name: "last_name", Type: field.TypeString},
-		{Name: "phone_number", Type: field.TypeString},
-		{Name: "birth_date", Type: field.TypeTime},
+		{Name: "first_name", Type: field.TypeString, Nullable: true},
+		{Name: "middle_name", Type: field.TypeString, Nullable: true},
+		{Name: "last_name", Type: field.TypeString, Nullable: true},
+		{Name: "phone_number", Type: field.TypeString, Nullable: true},
+		{Name: "birth_date", Type: field.TypeTime, Nullable: true},
 		{Name: "created_at", Type: field.TypeTime},
 		{Name: "updated_at", Type: field.TypeTime},
 	}

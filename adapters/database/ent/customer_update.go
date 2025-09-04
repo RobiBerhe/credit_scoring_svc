@@ -46,6 +46,12 @@ func (cu *CustomerUpdate) SetNillableFirstName(s *string) *CustomerUpdate {
 	return cu
 }
 
+// ClearFirstName clears the value of the "first_name" field.
+func (cu *CustomerUpdate) ClearFirstName() *CustomerUpdate {
+	cu.mutation.ClearFirstName()
+	return cu
+}
+
 // SetMiddleName sets the "middle_name" field.
 func (cu *CustomerUpdate) SetMiddleName(s string) *CustomerUpdate {
 	cu.mutation.SetMiddleName(s)
@@ -57,6 +63,12 @@ func (cu *CustomerUpdate) SetNillableMiddleName(s *string) *CustomerUpdate {
 	if s != nil {
 		cu.SetMiddleName(*s)
 	}
+	return cu
+}
+
+// ClearMiddleName clears the value of the "middle_name" field.
+func (cu *CustomerUpdate) ClearMiddleName() *CustomerUpdate {
+	cu.mutation.ClearMiddleName()
 	return cu
 }
 
@@ -74,6 +86,12 @@ func (cu *CustomerUpdate) SetNillableLastName(s *string) *CustomerUpdate {
 	return cu
 }
 
+// ClearLastName clears the value of the "last_name" field.
+func (cu *CustomerUpdate) ClearLastName() *CustomerUpdate {
+	cu.mutation.ClearLastName()
+	return cu
+}
+
 // SetPhoneNumber sets the "phone_number" field.
 func (cu *CustomerUpdate) SetPhoneNumber(s string) *CustomerUpdate {
 	cu.mutation.SetPhoneNumber(s)
@@ -88,6 +106,12 @@ func (cu *CustomerUpdate) SetNillablePhoneNumber(s *string) *CustomerUpdate {
 	return cu
 }
 
+// ClearPhoneNumber clears the value of the "phone_number" field.
+func (cu *CustomerUpdate) ClearPhoneNumber() *CustomerUpdate {
+	cu.mutation.ClearPhoneNumber()
+	return cu
+}
+
 // SetBirthDate sets the "birth_date" field.
 func (cu *CustomerUpdate) SetBirthDate(t time.Time) *CustomerUpdate {
 	cu.mutation.SetBirthDate(t)
@@ -99,6 +123,12 @@ func (cu *CustomerUpdate) SetNillableBirthDate(t *time.Time) *CustomerUpdate {
 	if t != nil {
 		cu.SetBirthDate(*t)
 	}
+	return cu
+}
+
+// ClearBirthDate clears the value of the "birth_date" field.
+func (cu *CustomerUpdate) ClearBirthDate() *CustomerUpdate {
+	cu.mutation.ClearBirthDate()
 	return cu
 }
 
@@ -259,35 +289,7 @@ func (cu *CustomerUpdate) ExecX(ctx context.Context) {
 	}
 }
 
-// check runs all checks and user-defined validators on the builder.
-func (cu *CustomerUpdate) check() error {
-	if v, ok := cu.mutation.FirstName(); ok {
-		if err := customer.FirstNameValidator(v); err != nil {
-			return &ValidationError{Name: "first_name", err: fmt.Errorf(`ent: validator failed for field "Customer.first_name": %w`, err)}
-		}
-	}
-	if v, ok := cu.mutation.MiddleName(); ok {
-		if err := customer.MiddleNameValidator(v); err != nil {
-			return &ValidationError{Name: "middle_name", err: fmt.Errorf(`ent: validator failed for field "Customer.middle_name": %w`, err)}
-		}
-	}
-	if v, ok := cu.mutation.LastName(); ok {
-		if err := customer.LastNameValidator(v); err != nil {
-			return &ValidationError{Name: "last_name", err: fmt.Errorf(`ent: validator failed for field "Customer.last_name": %w`, err)}
-		}
-	}
-	if v, ok := cu.mutation.PhoneNumber(); ok {
-		if err := customer.PhoneNumberValidator(v); err != nil {
-			return &ValidationError{Name: "phone_number", err: fmt.Errorf(`ent: validator failed for field "Customer.phone_number": %w`, err)}
-		}
-	}
-	return nil
-}
-
 func (cu *CustomerUpdate) sqlSave(ctx context.Context) (n int, err error) {
-	if err := cu.check(); err != nil {
-		return n, err
-	}
 	_spec := sqlgraph.NewUpdateSpec(customer.Table, customer.Columns, sqlgraph.NewFieldSpec(customer.FieldID, field.TypeUUID))
 	if ps := cu.mutation.predicates; len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
@@ -299,17 +301,32 @@ func (cu *CustomerUpdate) sqlSave(ctx context.Context) (n int, err error) {
 	if value, ok := cu.mutation.FirstName(); ok {
 		_spec.SetField(customer.FieldFirstName, field.TypeString, value)
 	}
+	if cu.mutation.FirstNameCleared() {
+		_spec.ClearField(customer.FieldFirstName, field.TypeString)
+	}
 	if value, ok := cu.mutation.MiddleName(); ok {
 		_spec.SetField(customer.FieldMiddleName, field.TypeString, value)
+	}
+	if cu.mutation.MiddleNameCleared() {
+		_spec.ClearField(customer.FieldMiddleName, field.TypeString)
 	}
 	if value, ok := cu.mutation.LastName(); ok {
 		_spec.SetField(customer.FieldLastName, field.TypeString, value)
 	}
+	if cu.mutation.LastNameCleared() {
+		_spec.ClearField(customer.FieldLastName, field.TypeString)
+	}
 	if value, ok := cu.mutation.PhoneNumber(); ok {
 		_spec.SetField(customer.FieldPhoneNumber, field.TypeString, value)
 	}
+	if cu.mutation.PhoneNumberCleared() {
+		_spec.ClearField(customer.FieldPhoneNumber, field.TypeString)
+	}
 	if value, ok := cu.mutation.BirthDate(); ok {
 		_spec.SetField(customer.FieldBirthDate, field.TypeTime, value)
+	}
+	if cu.mutation.BirthDateCleared() {
+		_spec.ClearField(customer.FieldBirthDate, field.TypeTime)
 	}
 	if value, ok := cu.mutation.CreatedAt(); ok {
 		_spec.SetField(customer.FieldCreatedAt, field.TypeTime, value)
@@ -470,6 +487,12 @@ func (cuo *CustomerUpdateOne) SetNillableFirstName(s *string) *CustomerUpdateOne
 	return cuo
 }
 
+// ClearFirstName clears the value of the "first_name" field.
+func (cuo *CustomerUpdateOne) ClearFirstName() *CustomerUpdateOne {
+	cuo.mutation.ClearFirstName()
+	return cuo
+}
+
 // SetMiddleName sets the "middle_name" field.
 func (cuo *CustomerUpdateOne) SetMiddleName(s string) *CustomerUpdateOne {
 	cuo.mutation.SetMiddleName(s)
@@ -481,6 +504,12 @@ func (cuo *CustomerUpdateOne) SetNillableMiddleName(s *string) *CustomerUpdateOn
 	if s != nil {
 		cuo.SetMiddleName(*s)
 	}
+	return cuo
+}
+
+// ClearMiddleName clears the value of the "middle_name" field.
+func (cuo *CustomerUpdateOne) ClearMiddleName() *CustomerUpdateOne {
+	cuo.mutation.ClearMiddleName()
 	return cuo
 }
 
@@ -498,6 +527,12 @@ func (cuo *CustomerUpdateOne) SetNillableLastName(s *string) *CustomerUpdateOne 
 	return cuo
 }
 
+// ClearLastName clears the value of the "last_name" field.
+func (cuo *CustomerUpdateOne) ClearLastName() *CustomerUpdateOne {
+	cuo.mutation.ClearLastName()
+	return cuo
+}
+
 // SetPhoneNumber sets the "phone_number" field.
 func (cuo *CustomerUpdateOne) SetPhoneNumber(s string) *CustomerUpdateOne {
 	cuo.mutation.SetPhoneNumber(s)
@@ -512,6 +547,12 @@ func (cuo *CustomerUpdateOne) SetNillablePhoneNumber(s *string) *CustomerUpdateO
 	return cuo
 }
 
+// ClearPhoneNumber clears the value of the "phone_number" field.
+func (cuo *CustomerUpdateOne) ClearPhoneNumber() *CustomerUpdateOne {
+	cuo.mutation.ClearPhoneNumber()
+	return cuo
+}
+
 // SetBirthDate sets the "birth_date" field.
 func (cuo *CustomerUpdateOne) SetBirthDate(t time.Time) *CustomerUpdateOne {
 	cuo.mutation.SetBirthDate(t)
@@ -523,6 +564,12 @@ func (cuo *CustomerUpdateOne) SetNillableBirthDate(t *time.Time) *CustomerUpdate
 	if t != nil {
 		cuo.SetBirthDate(*t)
 	}
+	return cuo
+}
+
+// ClearBirthDate clears the value of the "birth_date" field.
+func (cuo *CustomerUpdateOne) ClearBirthDate() *CustomerUpdateOne {
+	cuo.mutation.ClearBirthDate()
 	return cuo
 }
 
@@ -696,35 +743,7 @@ func (cuo *CustomerUpdateOne) ExecX(ctx context.Context) {
 	}
 }
 
-// check runs all checks and user-defined validators on the builder.
-func (cuo *CustomerUpdateOne) check() error {
-	if v, ok := cuo.mutation.FirstName(); ok {
-		if err := customer.FirstNameValidator(v); err != nil {
-			return &ValidationError{Name: "first_name", err: fmt.Errorf(`ent: validator failed for field "Customer.first_name": %w`, err)}
-		}
-	}
-	if v, ok := cuo.mutation.MiddleName(); ok {
-		if err := customer.MiddleNameValidator(v); err != nil {
-			return &ValidationError{Name: "middle_name", err: fmt.Errorf(`ent: validator failed for field "Customer.middle_name": %w`, err)}
-		}
-	}
-	if v, ok := cuo.mutation.LastName(); ok {
-		if err := customer.LastNameValidator(v); err != nil {
-			return &ValidationError{Name: "last_name", err: fmt.Errorf(`ent: validator failed for field "Customer.last_name": %w`, err)}
-		}
-	}
-	if v, ok := cuo.mutation.PhoneNumber(); ok {
-		if err := customer.PhoneNumberValidator(v); err != nil {
-			return &ValidationError{Name: "phone_number", err: fmt.Errorf(`ent: validator failed for field "Customer.phone_number": %w`, err)}
-		}
-	}
-	return nil
-}
-
 func (cuo *CustomerUpdateOne) sqlSave(ctx context.Context) (_node *Customer, err error) {
-	if err := cuo.check(); err != nil {
-		return _node, err
-	}
 	_spec := sqlgraph.NewUpdateSpec(customer.Table, customer.Columns, sqlgraph.NewFieldSpec(customer.FieldID, field.TypeUUID))
 	id, ok := cuo.mutation.ID()
 	if !ok {
@@ -753,17 +772,32 @@ func (cuo *CustomerUpdateOne) sqlSave(ctx context.Context) (_node *Customer, err
 	if value, ok := cuo.mutation.FirstName(); ok {
 		_spec.SetField(customer.FieldFirstName, field.TypeString, value)
 	}
+	if cuo.mutation.FirstNameCleared() {
+		_spec.ClearField(customer.FieldFirstName, field.TypeString)
+	}
 	if value, ok := cuo.mutation.MiddleName(); ok {
 		_spec.SetField(customer.FieldMiddleName, field.TypeString, value)
+	}
+	if cuo.mutation.MiddleNameCleared() {
+		_spec.ClearField(customer.FieldMiddleName, field.TypeString)
 	}
 	if value, ok := cuo.mutation.LastName(); ok {
 		_spec.SetField(customer.FieldLastName, field.TypeString, value)
 	}
+	if cuo.mutation.LastNameCleared() {
+		_spec.ClearField(customer.FieldLastName, field.TypeString)
+	}
 	if value, ok := cuo.mutation.PhoneNumber(); ok {
 		_spec.SetField(customer.FieldPhoneNumber, field.TypeString, value)
 	}
+	if cuo.mutation.PhoneNumberCleared() {
+		_spec.ClearField(customer.FieldPhoneNumber, field.TypeString)
+	}
 	if value, ok := cuo.mutation.BirthDate(); ok {
 		_spec.SetField(customer.FieldBirthDate, field.TypeTime, value)
+	}
+	if cuo.mutation.BirthDateCleared() {
+		_spec.ClearField(customer.FieldBirthDate, field.TypeTime)
 	}
 	if value, ok := cuo.mutation.CreatedAt(); ok {
 		_spec.SetField(customer.FieldCreatedAt, field.TypeTime, value)

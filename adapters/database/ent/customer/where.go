@@ -146,6 +146,16 @@ func FirstNameHasSuffix(v string) predicate.Customer {
 	return predicate.Customer(sql.FieldHasSuffix(FieldFirstName, v))
 }
 
+// FirstNameIsNil applies the IsNil predicate on the "first_name" field.
+func FirstNameIsNil() predicate.Customer {
+	return predicate.Customer(sql.FieldIsNull(FieldFirstName))
+}
+
+// FirstNameNotNil applies the NotNil predicate on the "first_name" field.
+func FirstNameNotNil() predicate.Customer {
+	return predicate.Customer(sql.FieldNotNull(FieldFirstName))
+}
+
 // FirstNameEqualFold applies the EqualFold predicate on the "first_name" field.
 func FirstNameEqualFold(v string) predicate.Customer {
 	return predicate.Customer(sql.FieldEqualFold(FieldFirstName, v))
@@ -209,6 +219,16 @@ func MiddleNameHasPrefix(v string) predicate.Customer {
 // MiddleNameHasSuffix applies the HasSuffix predicate on the "middle_name" field.
 func MiddleNameHasSuffix(v string) predicate.Customer {
 	return predicate.Customer(sql.FieldHasSuffix(FieldMiddleName, v))
+}
+
+// MiddleNameIsNil applies the IsNil predicate on the "middle_name" field.
+func MiddleNameIsNil() predicate.Customer {
+	return predicate.Customer(sql.FieldIsNull(FieldMiddleName))
+}
+
+// MiddleNameNotNil applies the NotNil predicate on the "middle_name" field.
+func MiddleNameNotNil() predicate.Customer {
+	return predicate.Customer(sql.FieldNotNull(FieldMiddleName))
 }
 
 // MiddleNameEqualFold applies the EqualFold predicate on the "middle_name" field.
@@ -276,6 +296,16 @@ func LastNameHasSuffix(v string) predicate.Customer {
 	return predicate.Customer(sql.FieldHasSuffix(FieldLastName, v))
 }
 
+// LastNameIsNil applies the IsNil predicate on the "last_name" field.
+func LastNameIsNil() predicate.Customer {
+	return predicate.Customer(sql.FieldIsNull(FieldLastName))
+}
+
+// LastNameNotNil applies the NotNil predicate on the "last_name" field.
+func LastNameNotNil() predicate.Customer {
+	return predicate.Customer(sql.FieldNotNull(FieldLastName))
+}
+
 // LastNameEqualFold applies the EqualFold predicate on the "last_name" field.
 func LastNameEqualFold(v string) predicate.Customer {
 	return predicate.Customer(sql.FieldEqualFold(FieldLastName, v))
@@ -341,6 +371,16 @@ func PhoneNumberHasSuffix(v string) predicate.Customer {
 	return predicate.Customer(sql.FieldHasSuffix(FieldPhoneNumber, v))
 }
 
+// PhoneNumberIsNil applies the IsNil predicate on the "phone_number" field.
+func PhoneNumberIsNil() predicate.Customer {
+	return predicate.Customer(sql.FieldIsNull(FieldPhoneNumber))
+}
+
+// PhoneNumberNotNil applies the NotNil predicate on the "phone_number" field.
+func PhoneNumberNotNil() predicate.Customer {
+	return predicate.Customer(sql.FieldNotNull(FieldPhoneNumber))
+}
+
 // PhoneNumberEqualFold applies the EqualFold predicate on the "phone_number" field.
 func PhoneNumberEqualFold(v string) predicate.Customer {
 	return predicate.Customer(sql.FieldEqualFold(FieldPhoneNumber, v))
@@ -389,6 +429,16 @@ func BirthDateLT(v time.Time) predicate.Customer {
 // BirthDateLTE applies the LTE predicate on the "birth_date" field.
 func BirthDateLTE(v time.Time) predicate.Customer {
 	return predicate.Customer(sql.FieldLTE(FieldBirthDate, v))
+}
+
+// BirthDateIsNil applies the IsNil predicate on the "birth_date" field.
+func BirthDateIsNil() predicate.Customer {
+	return predicate.Customer(sql.FieldIsNull(FieldBirthDate))
+}
+
+// BirthDateNotNil applies the NotNil predicate on the "birth_date" field.
+func BirthDateNotNil() predicate.Customer {
+	return predicate.Customer(sql.FieldNotNull(FieldBirthDate))
 }
 
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.
